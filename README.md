@@ -1,0 +1,54 @@
+# 그 금리 (grate)
+
+AI가 말한 그 금리, 내 조건으로 검산합니다.
+
+> GenRank.com 개발·영상 공모전 2027 개발 트랙 참가작 (개발 중)
+
+출처: GenRank.com · 금융감독원 금융상품 한눈에
+
+## 무엇인가
+
+- 사람들이 AI에게 "예적금 금리 높은 은행 추천해 줘"라고 물으면, AI는 은행 이름과 상품명, 금리를 답합니다.
+- 그 금리는 [GenRank.com](https://www.genrank.com)이 매주 AI 6곳에서 받은 답을 가져옵니다. 답에 나온 상품과 금리를 금융감독원 공시와 대조합니다.
+- 내 금액, 기간, 우대조건으로 실제 받는 금리와 세후 이자를 영수증으로 보여 줍니다.
+
+## 데이터 흐름
+
+```
+scripts/  수집: GenRank·금감원 API 원본 응답 → raw/ (저장소에 올리지 않음)
+          처리: 원본 → 판정 데이터 → data/
+app       data/를 읽어 내 조건 계산 + 화면
+```
+
+## 쓰는 GenRank.com API
+
+| 경로 | 용도 |
+|---|---|
+| `/questions/{slug}/results` | 질문별 AI 답 원문, 답에 나온 이름, 인용 출처 |
+| `/categories/{key}/questions` | 카테고리 질문 목록 |
+| `/categories/{key}/rankings` | 카테고리 순위 |
+| `/entities/search`, `/entities/{id}/overview` | 은행 → GenRank 브랜드 페이지 연결 |
+| `/runs` | 주간 측정 완료 확인 |
+
+## 실행 방법
+
+TODO: 앱 프레임워크를 정한 뒤 채웁니다.
+
+```bash
+cp .env.example .env   # 키는 .env에만 넣고 커밋하지 않습니다
+```
+
+## 폴더
+
+| 폴더 | 내용 |
+|---|---|
+| `scripts/` | 수집, 처리 스크립트 |
+| `data/` | 처리된 판정 데이터 (커밋함) |
+| `raw/` | API 원본 응답 (커밋하지 않음) |
+| `docs/` | 결정 기록, 데이터 약속, 협업 규칙 |
+
+## 데이터 출처와 주의
+
+- AI 추천 데이터: [GenRank.com](https://www.genrank.com)
+- 금융상품 공시: [금융감독원 금융상품 한눈에](https://finlife.fss.or.kr)
+- 금융 조언이 아닙니다. 가입 전 금융회사 화면에서 다시 확인하세요.

@@ -1,0 +1,13 @@
+# 키
+.env
+.env.*
+!.env.example
+
+# GenRank 응답 원본은 공개하지 않음
+raw/
+
+# 기타
+.DS_Store
+node_modules/
+__pycache__/
+.venv/
