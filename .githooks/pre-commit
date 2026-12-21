@@ -1,0 +1,31 @@
+#!/bin/sh
+# .env, raw/, API 키 값이 커밋되는 것을 막습니다.
+# 설치: git config core.hooksPath .githooks
+
+fail=0
+
+# 1. 막는 경로: .env, .env.* (.env.example 제외), raw/ 아래 파일
+blocked=$(git diff --cached --name-only --diff-filter=ACMR |
+  grep -E '(^|/)\.env(\.|$)|(^|/)raw/' |
+  grep -vE '(^|/)\.env\.example$')
+if [ -n "$blocked" ]; then
+  echo "커밋 중단: 올리면 안 되는 파일이 있습니다."
+  echo "$blocked" | sed 's/^/  - /'
+  echo "  빼려면: git restore --staged <파일>"
+  fail=1
+fi
+
+# 2. .env에 있는 키 값이 다른 파일에 들어갔는지 확인 (값은 출력하지 않음)
+if [ -f .env ]; then
+  added=$(git diff --cached -U0 --diff-filter=ACMR | grep '^+' | grep -v '^+++')
+  grep -E '^[A-Za-z_][A-Za-z0-9_]*=' .env | while IFS='=' read -r name value; do
+    value=$(printf '%s' "$value" | sed -e 's/^["'\'']//' -e 's/["'\'']$//')
+    [ ${#value} -lt 8 ] && continue
+    if printf '%s\n' "$added" | grep -qF -- "$value"; then
+      echo "커밋 중단: $name 값이 커밋할 내용에 들어 있습니다."
+      exit 1
+    fi
+  done || fail=1
+fi
+
+exit $fail
