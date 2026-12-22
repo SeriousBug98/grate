@@ -42,8 +42,9 @@ Node 24 이상(짝수 버전)이 필요합니다.
 ```bash
 npm install
 npm run dev      # http://localhost:4321
-npm test         # 계산 테스트
+npm test         # 테스트
 npm run build    # dist/ 에 정적 파일 생성
+npm run collect  # GenRank 최신 주 응답 → raw/genrank/{주}/ (.env의 GENRANK_API_KEY 필요)
 ```
 
 화면은 API 키 없이 실행됩니다. 저장소의 `data/`만 읽습니다.

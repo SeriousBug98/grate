@@ -11,7 +11,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "vitest run"
+    "test": "vitest run",
+    "collect": "node scripts/collect-genrank.ts"
   },
   "dependencies": {
     "astro": "^7.5.2"
