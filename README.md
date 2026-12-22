@@ -6,6 +6,10 @@ AI가 말한 그 금리, 내 조건으로 검산합니다.
 
 출처: GenRank.com · 금융감독원 금융상품 한눈에
 
+## 주소
+
+https://grate-one.vercel.app
+
 ## 무엇인가
 
 - 사람들이 AI에게 "예적금 금리 높은 은행 추천해 줘"라고 물으면, AI는 은행 이름과 상품명, 금리를 답합니다.
@@ -32,7 +36,18 @@ app       data/를 읽어 내 조건 계산 + 화면
 
 ## 실행 방법
 
-TODO: 앱 프레임워크를 정한 뒤 채웁니다.
+Node 24 이상(짝수 버전)이 필요합니다.
+
+```bash
+npm install
+npm run dev      # http://localhost:4321
+npm test         # 계산 테스트
+npm run build    # dist/ 에 정적 파일 생성
+```
+
+화면은 API 키 없이 실행됩니다. 저장소의 `data/`만 읽습니다.
+
+데이터를 직접 수집할 때만 API 키가 필요합니다.
 
 ```bash
 cp .env.example .env   # 키는 .env에만 넣고 커밋하지 않습니다
