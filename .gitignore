@@ -11,3 +11,6 @@ raw/
 node_modules/
 __pycache__/
 .venv/
+dist/
+.astro/
+.vercel/
