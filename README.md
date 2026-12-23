@@ -47,7 +47,7 @@ npm run build    # dist/ 에 정적 파일 생성
 npm run collect  # GenRank 최신 주 응답 → raw/genrank/{주}/ (.env의 GENRANK_API_KEY 필요)
 ```
 
-화면은 API 키 없이 실행됩니다. 저장소의 `data/`만 읽습니다.
+화면은 API 키 없이 실행됩니다. 공시 대조 기능이 들어간 뒤에는, 금감원 키가 없으면 가상 값 견본으로 실행되게 할 예정입니다.
 
 데이터를 직접 수집할 때만 API 키가 필요합니다.
 
