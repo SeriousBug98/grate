@@ -1,6 +1,6 @@
 #!/bin/sh
 # .env, raw/, API 키 값이 커밋되는 것을 막습니다.
-# 설치: git config core.hooksPath .githooks
+# 설치: npm install (package.json의 prepare가 켭니다)
 
 fail=0
 
