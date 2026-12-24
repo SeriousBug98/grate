@@ -5,7 +5,7 @@ import type { Option, Product } from '../src/lib/finlife.ts';
 // 회사, 상품, 금리는 모두 가상 값이다
 const option = (over: Partial<Option> = {}): Option => ({ months: 12, base: 1.05, max: 1.25, interest: '단리', saving: null, ...over });
 const product = (options: Option[], type: Product['type'] = '예금'): Product => ({
-  type, finCoNo: '1', finPrdtCd: 'A', company: '가나은행', name: '하늘예금', month: '202701', conditions: '', options,
+  type, finCoNo: '1', finPrdtCd: 'A', company: '가나은행', name: '하늘예금', month: '202701', conditions: '', limit: null, members: '', restricted: false, options,
 });
 const MATCH = [
   { bank: '가나은행', product: '하늘예금', type: '예금' as const, fin_co_no: '1', fin_prdt_cd: 'A' },
