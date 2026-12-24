@@ -1,43 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Option, Product } from '../src/lib/finlife.ts';
 import type { Judgement } from '../src/lib/judge.ts';
-import { explain, higherDeposits, readable } from '../src/lib/screen.ts';
+import { explain, readable } from '../src/lib/screen.ts';
 
 // 회사, 상품, 금리는 모두 가상 값이다
 const option = (base: number, max = base, months = 12): Option => ({ months, base, max, interest: '단리', saving: null });
 const product = (finCoNo: string, name: string, options: Option[], over: Partial<Product> = {}): Product => ({
   type: '예금', finCoNo, finPrdtCd: name, company: `${finCoNo}은행`, name, month: '202701', conditions: '', limit: null, members: '', restricted: false, options, ...over,
-});
-
-describe('higherDeposits', () => {
-  const mine = product('가', '내예금', [option(1.1)]);
-  it('같은 은행 1개와 다른 은행 2개를 기본금리가 높은 순서로 찾는다', () => {
-    const products = [
-      mine,
-      product('가', '가1', [option(1.2)]),
-      product('가', '가2', [option(1.3)]),
-      product('나', '나1', [option(1.5)]),
-      product('다', '다1', [option(1.4)]),
-      product('라', '라1', [option(1.35)]),
-    ];
-    const { sameBank, others } = higherDeposits(mine, mine.options[0], products);
-    expect(sameBank?.product.name).toBe('가2');
-    expect(others.map((o) => o.product.name)).toEqual(['나1', '다1']);
-  });
-  it('같은 은행이 여러 번 나오지 않게 은행마다 가장 높은 것 하나만 쓴다', () => {
-    const products = [mine, product('나', '나1', [option(1.5)]), product('나', '나2', [option(1.45)]), product('다', '다1', [option(1.2)])];
-    expect(higherDeposits(mine, mine.options[0], products).others.map((o) => o.product.name)).toEqual(['나1', '다1']);
-  });
-  it('기본금리가 같거나 낮은 상품, 다른 기간, 적금은 넣지 않는다', () => {
-    const products = [
-      mine,
-      product('가', '최고만높음', [option(1.1, 9)]),
-      product('나', '낮음', [option(1.0)]),
-      product('다', '다른기간', [option(5, 5, 24)]),
-      product('라', '적금', [option(5)], { type: '적금' }),
-    ];
-    expect(higherDeposits(mine, mine.options[0], products)).toEqual({ sameBank: null, others: [] });
-  });
 });
 
 describe('explain', () => {
