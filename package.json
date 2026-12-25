@@ -14,7 +14,8 @@
     "astro": "astro",
     "test": "vitest run",
     "collect": "node scripts/collect-genrank.ts",
-    "extract": "node scripts/extract-answers.ts"
+    "extract": "node scripts/extract-answers.ts",
+    "match": "node scripts/match-products.ts"
   },
   "dependencies": {
     "astro": "^7.5.2"

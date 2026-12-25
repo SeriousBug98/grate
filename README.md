@@ -46,6 +46,7 @@ npm test         # 테스트
 npm run build    # dist/ 에 정적 파일 생성
 npm run collect  # GenRank 최신 주 응답 → raw/genrank/{주}/ (.env의 GENRANK_API_KEY 필요)
 npm run extract -- 2026-12-20  # AI 답에서 상품과 금리 뽑기 → data/answers/{주}/ (사람이 확인하고 고침)
+npm run match -- 2026-12-20    # 매칭표를 공시와 비교하고, 새 상품의 후보를 보여 줌 (.env의 FINLIFE_API_KEY 필요)
 ```
 
 화면은 API 키 없이 실행됩니다. 공시 대조 기능이 들어간 뒤에는, 금감원 키가 없으면 가상 값 견본으로 실행되게 할 예정입니다.
