@@ -12,6 +12,12 @@ export type Product = {
   month: string;
   /** 우대조건 원문 */
   conditions: string;
+  /** 최고한도(원). 공시에 없으면 null */
+  limit: number | null;
+  /** 가입 대상 원문 */
+  members: string;
+  /** 누구나 가입할 수 있으면 false */
+  restricted: boolean;
   options: Option[];
 };
 export type Deps = { fetch: typeof fetch; sleep: (ms: number) => Promise<void>; apiKey: string };
@@ -43,6 +49,9 @@ export async function fetchProducts(deps: Deps): Promise<Product[]> {
             name: b.fin_prdt_nm,
             month: b.dcls_month,
             conditions: b.spcl_cnd ?? '',
+            limit: b.max_limit ?? null,
+            members: b.join_member ?? '',
+            restricted: b.join_deny !== '1',
             options: result.optionList
               .filter((o: any) => o.fin_co_no === b.fin_co_no && o.fin_prdt_cd === b.fin_prdt_cd)
               .map((o: any) => ({

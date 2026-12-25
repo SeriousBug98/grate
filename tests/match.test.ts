@@ -3,7 +3,7 @@ import { candidates, checkMatches, unmatched, type Match } from '../scripts/matc
 
 // 회사, 상품, 코드는 모두 가상 값이다
 const product = (company: string, name: string, finPrdtCd: string, type: '예금' | '적금' = '예금') => ({
-  type, company, name, finPrdtCd, finCoNo: '0000001', month: '202701', conditions: '', options: [],
+  type, company, name, finPrdtCd, finCoNo: '0000001', month: '202701', conditions: '', limit: null, members: '', restricted: false, options: [],
 });
 const PRODUCTS = [
   product('주식회사 가나은행', '하늘 예금\n(만기일시지급식)', 'A'),
