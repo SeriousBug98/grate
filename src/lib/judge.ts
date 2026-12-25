@@ -1,0 +1,53 @@
+// AI가 말한 금리를 지금 공시와 비교해 판정한다. 규칙은 docs/데이터-약속.md에 있다.
+import type { Option, Product } from './finlife.ts';
+
+export type Verdict = '공시와 같음' | '최고금리만 말함' | '공시와 다름' | '공시에서 못 찾음' | '예금 아님' | '상품명 없음';
+export type Rate = { kind: '기본' | '최고' | '모름'; pct: number };
+type Said = { bank: string; product: string | null; type: '예금' | '적금' | '기타'; months: number | null; rates: Rate[] };
+type Match = { bank: string; product: string; type: '예금' | '적금'; fin_co_no: string | null; fin_prdt_cd: string | null };
+
+export type Judgement =
+  | { verdict: '공시에서 못 찾음' | '예금 아님' | '상품명 없음' }
+  | {
+      verdict: '공시와 같음' | '최고금리만 말함' | '공시와 다름';
+      /** 비교에 쓴 공시 금리 한 줄 */
+      option: Option;
+      /** 화면에 나란히 보여 줄 두 금리 */
+      ai: Rate;
+      official: Rate;
+      product: Product;
+    };
+
+const DEFAULT_MONTHS = 12;
+const equal = (a: number | null, b: number | null) => a !== null && b !== null && Math.round(a * 100) === Math.round(b * 100);
+
+export function judge(said: Said, matches: Match[], products: Product[]): Judgement {
+  if (said.type === '기타') return { verdict: '예금 아님' };
+  if (!said.product) return { verdict: '상품명 없음' };
+  const match = matches.find((m) => m.bank === said.bank && m.product === said.product && m.type === said.type);
+  if (!match) throw new Error(`매칭표에 없음: ${said.bank} ${said.product}`);
+  const product = products.find((p) => p.type === said.type && p.finCoNo === match.fin_co_no && p.finPrdtCd === match.fin_prdt_cd);
+  const option = product && pickOption(product, said.months ?? DEFAULT_MONTHS);
+  if (!product || !option || option.base === null || option.max === null) return { verdict: '공시에서 못 찾음' };
+
+  const base: Rate = { kind: '기본', pct: option.base };
+  const max: Rate = { kind: '최고', pct: option.max };
+  const shared = { option, product };
+
+  const onlyMax = said.rates.every((r) => equal(r.pct, max.pct)) && !equal(base.pct, max.pct);
+  if (onlyMax) return { verdict: '최고금리만 말함', ai: said.rates[0], official: base, ...shared };
+
+  const wrong = said.rates.find((r) =>
+    r.kind === '모름' ? !equal(r.pct, base.pct) && !equal(r.pct, max.pct) : !equal(r.pct, r.kind === '기본' ? base.pct : max.pct),
+  );
+  if (wrong) return { verdict: '공시와 다름', ai: wrong, official: wrong.kind === '기본' ? base : max, ...shared };
+
+  const ai = said.rates.find((r) => equal(r.pct, base.pct)) ?? said.rates[0];
+  return { verdict: '공시와 같음', ai, official: base, ...shared };
+}
+
+/** 같은 기간에 여러 줄이 있으면 정액적립식, 단리 순서로 먼저 쓴다. */
+function pickOption(product: Product, months: number): Option | undefined {
+  const rank = (o: Option) => (o.saving === '자유적립식' ? 2 : 0) + (o.interest === '단리' ? 0 : 1);
+  return product.options.filter((o) => o.months === months).sort((a, b) => rank(a) - rank(b))[0];
+}
