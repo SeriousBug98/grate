@@ -172,6 +172,10 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
                 <dt>자료 날짜</dt>
                 <dd>{item.asOf ?? '안 적힘'}</dd>
               </div>
+              <div>
+                <dt>답을 모은 때</dt>
+                <dd>{shortDate(week)} 주</dd>
+              </div>
             </dl>
             <a href={question.url}>GenRank 질문 보기</a>
           </section>

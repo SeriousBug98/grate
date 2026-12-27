@@ -4,11 +4,16 @@ import { monthText, shortDate } from '../lib/screen.ts';
 import type { Week } from '../lib/week.ts';
 import '../styles/global.css';
 
-type Props = { title: string; description: string; data: Week };
-const { title, description, data } = Astro.props;
+type Props = {
+  title: string;
+  description: string;
+  data: Week;
+  /** 이 페이지만의 공유 그림. 없으면 첫 화면의 그림을 쓴다 */
+  image?: { path: string; alt: string };
+};
+const { title, description, data, image = { path: '/og.png', alt: 'AI가 말한 금리와 지금 공시를 적은 영수증 두 장' } } = Astro.props;
 const { week, question, products, checkedAt } = data;
 const url = new URL(Astro.url.pathname, Astro.site).href;
-const image = new URL('/og.png', Astro.site).href;
 const checked = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', timeZone: 'Asia/Seoul' }).format(checkedAt);
 const officialMonth = monthText(products[0].month);
 ---
@@ -27,10 +32,10 @@ const officialMonth = monthText(products[0].month);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
-    <meta property="og:image" content={image} />
+    <meta property="og:image" content={new URL(image.path, Astro.site).href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="AI가 말한 금리와 지금 공시를 적은 영수증 두 장" />
+    <meta property="og:image:alt" content={image.alt} />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
