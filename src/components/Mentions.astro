@@ -17,7 +17,7 @@ const MEANING: Record<Mention['said'], string> = {
 };
 ---
 
-<section class="tally" id="conditions">
+<section class="tally" id="conditions" tabindex="-1">
   <h2>AI 답 {total}편이 우대조건을 어디까지 적었는지 봤어요</h2>
   <p>
     "<a href={question.url}>{question.text}</a>"라고 물은 {weeks.count}주({shortDate(weeks.from)}~{shortDate(weeks.to)} 주)의 답이에요. Claude로 답 전문을 읽고 나눴어요.
