@@ -19,6 +19,7 @@
     "judge": "node scripts/judge-answers.ts",
     "og": "node scripts/make-og.ts",
     "phone": "node scripts/check-phone.ts",
+    "morning": "node scripts/check-morning.ts",
     "phone:shots": "node scripts/make-phone-shots.ts"
   },
   "dependencies": {

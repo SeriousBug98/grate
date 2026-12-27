@@ -1,0 +1,15 @@
+---
+// 만기일 아침 화면의 뼈대. 날짜와 이자는 morning.ts가 채운다
+type Props = { officialMonth: string };
+const { officialMonth } = Astro.props;
+---
+
+<dialog id="morning" class="morning" aria-labelledby="morning-date">
+  <div>
+    <h2 id="morning-date" tabindex="-1" autofocus></h2>
+    <p>만기일 아침이에요. 지금 공시로 미리 계산했어요.</p>
+    <div id="slips" class="slips" aria-live="polite"></div>
+    <button type="button" id="morning-why">왜 다른지 보기</button>
+    <p class="fine">공시 기준 {officialMonth}. 세후 이자는 단리, 세율 15.4%로 계산했어요. 가입 권유가 아니에요.</p>
+  </div>
+</dialog>

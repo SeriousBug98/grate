@@ -76,6 +76,13 @@ export async function openChrome() {
       if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
       return result.value;
     },
+    async press(key: 'Escape') {
+      for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: 27 });
+    },
+    /** 움직임 줄이기를 켠 기기처럼 연다 */
+    calm: () => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }),
+    /** 페이지의 스크립트를 켜고 끈다. run()은 꺼져 있어도 된다 */
+    scripts: (on: boolean) => send('Emulation.setScriptExecutionDisabled', { value: !on }),
     screenshot: async () => Buffer.from((await send('Page.captureScreenshot')).data, 'base64'),
     async close() {
       const exited = new Promise((resolve) => chrome.once('exit', resolve));
