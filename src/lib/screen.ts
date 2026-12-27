@@ -4,6 +4,14 @@ import type { Judgement } from './judge.ts';
 export const pct = (n: number) => `${n.toFixed(2)}%`;
 export const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
 
+/** 넣을 금액을 "1억 5,000만 원"처럼 적는다. 만 원으로 떨어지지 않으면 원까지 그대로 적는다. */
+export function amountText(n: number): string {
+  if (n % 10_000) return won(n);
+  const eok = Math.floor(n / 100_000_000);
+  const man = (n % 100_000_000) / 10_000;
+  return `${[eok && `${eok.toLocaleString('ko-KR')}억`, man && `${man.toLocaleString('ko-KR')}만`].filter(Boolean).join(' ')} 원`;
+}
+
 /** "왜 다른가요?"에 쓰는 설명. 확인하지 못한 이유는 단정하지 않는다. */
 export function explain(j: Extract<Judgement, { ai: unknown }>, asOf: string | null): string {
   const { base, max } = j.option;

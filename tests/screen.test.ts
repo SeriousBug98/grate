@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Option, Product } from '../src/lib/finlife.ts';
 import type { Judgement } from '../src/lib/judge.ts';
-import { explain, readable } from '../src/lib/screen.ts';
+import { amountText, explain, readable } from '../src/lib/screen.ts';
 
 // 회사, 상품, 금리는 모두 가상 값이다
 const option = (base: number, max = base, months = 12): Option => ({ months, base, max, interest: '단리', saving: null });
@@ -37,5 +37,21 @@ describe('readable', () => {
   it('인용문에서 서식 기호, 링크, 표의 세로줄을 뺀다', () => {
     expect(readable('**가나은행 하늘예금**은 연 1.1%입니다. ([a.kr](https://a.kr/x))[2]')).toBe('가나은행 하늘예금은 연 1.1%입니다.');
     expect(readable('| 가나은행 _XAbC_33 | 하늘예금 | 1.1% |')).toBe('가나은행 · 하늘예금 · 1.1%');
+  });
+});
+
+describe('amountText', () => {
+  it.each([
+    [10_000, '1만 원'],
+    [10_000_000, '1,000만 원'],
+    [100_000_000, '1억 원'],
+    [150_000_000, '1억 5,000만 원'],
+    [10_000_000_000, '100억 원'],
+  ])('%d원을 만과 억으로 읽기 좋게 적는다', (amount, text) => {
+    expect(amountText(amount)).toBe(text);
+  });
+
+  it('만 원으로 떨어지지 않으면 원까지 그대로 적는다', () => {
+    expect(amountText(10_005_000)).toBe('10,005,000원');
   });
 });
