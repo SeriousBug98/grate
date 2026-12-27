@@ -19,6 +19,15 @@ try {
   await page.go(site.url);
   expect(!(await panelShown()), '담은 것이 없으면 담아 둔 상품이 보이지 않아야 함');
 
+  const keepShown = () => page.run<boolean>(`document.querySelector('#keep').getClientRects().length > 0`);
+  expect(!(await keepShown()), '결과를 보기 전에는 담기 버튼이 없어야 함');
+  await click('#show-rates');
+  expect(await keepShown(), '결과를 펼치면 담기 버튼이 보여야 함');
+  const below = await page.run<boolean>(`(() => {
+    const y = (s) => document.querySelector('main > article:not([hidden]) ' + s).getBoundingClientRect();
+    return y('#keep').top >= y('.receipts').bottom;
+  })()`);
+  expect(below, '담기 버튼은 보고 있는 상품의 영수증 아래에 있어야 함');
   await click('#keep');
   expect((await text('#keep')) === '담아 둔 상품에서 빼기', `담으면 버튼이 바뀌어야 함: ${await text('#keep')}`);
   expect((await text('#keep-note')).startsWith('담았어요.'), `담았다고 알려야 함: ${await text('#keep-note')}`);
@@ -30,7 +39,7 @@ try {
   await page.run(`localStorage.setItem('kept', ${JSON.stringify(past)})`);
   await page.go(site.url);
   const panel = await text('#kept');
-  expect((await panelShown()) && /담은 12월 20일 주에는 .+ 주에는 .+지금 공시/s.test(panel), `다시 열면 담은 주와 새 주를 견줘야 함: ${panel}`);
+  expect((await panelShown()) && /12월 20일 주 .+ → .+지금 공시/s.test(panel), `다시 열면 담은 주와 새 주를 견줘야 함: ${panel}`);
 
   // 담아 둔 상품의 링크를 따라가면 그 상품 페이지에서도 담긴 것으로 보인다
   const href = await page.run<string>(`document.querySelector('#kept li a').getAttribute('href')`);

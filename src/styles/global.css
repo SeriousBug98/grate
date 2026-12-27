@@ -134,10 +134,14 @@ html:not(.js) .keep,
 .travel {
   display: grid;
   gap: 0.25rem;
+  margin-bottom: 1.75rem;
 }
 .keep {
-  margin-bottom: 1.75rem;
-  text-align: center;
+  margin-top: 0.5rem;
+}
+.keep button {
+  width: auto;
+  padding-inline: 0;
 }
 .kept {
   margin: 1.25rem 0;
@@ -148,9 +152,14 @@ html:not(.js) .keep,
   font-size: 1rem;
 }
 .kept li {
-  padding: 0.5rem 0;
+  padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--line);
-  font-size: 0.9375rem;
+}
+.kept li + li {
+  padding-top: 0.5rem;
+}
+.kept .line {
+  font-size: 0.875rem;
 }
 .kept li > p:first-child {
   display: flex;
@@ -631,6 +640,13 @@ button {
 }
 .tally > p {
   margin: 0.25rem 0 0.75rem;
+}
+.fact {
+  margin-bottom: 1rem;
+  font-size: 1.125rem;
+}
+.fact .note {
+  margin-top: 0.25rem;
 }
 .tally details {
   border-top: 1px solid var(--line);
