@@ -24,7 +24,8 @@ const at = (rate: number) => `${high === low ? 50 : 6 + (88 * (rate - low)) / (h
   <h3>AI는 이 상품을 이렇게 말해 왔어요</h3>
   <p>
     {history.weeks.length === totalWeeks ? `${totalWeeks}주 내내` : `${history.weeks.length}주에 걸쳐`} AI 답 {history.answers}개에 나왔어요.
-    {history.undated > 0 && ` 그중 ${history.undated}개에는 언제 자료인지 적혀 있지 않았어요.`}{' '}
+    {history.undated > 0 && ` 그중 ${history.undated}개에는 언제 자료인지 적혀 있지 않았어요.`}
+    {history.split > 0 && ` 비교할 수 있는 ${history.compared}주 중 ${history.split}주에 AI끼리 금리가 달랐어요.`}{' '}
     <a href={questionUrl}>GenRank 질문 보기</a>
   </p>
   <ol class="strip">

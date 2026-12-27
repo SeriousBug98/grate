@@ -31,4 +31,29 @@ describe('summarize', () => {
     expect(summarize([said('2027-01-03', 'a', [max(1)]), said('2027-01-03', 'b', [max(1)])])).toBeNull();
     expect(summarize([])).toBeNull();
   });
+  it('같은 종류의 금리를 말한 AI가 둘 이상인 주만 비교하고, 함께 말한 금리가 없으면 다른 주로 센다', () => {
+    const h = summarize([
+      // 최고끼리 다름
+      said('2027-01-03', 'a', [max(1.2)]),
+      said('2027-01-03', 'b', [max(1.3)]),
+      // 함께 말한 1.3이 있음
+      said('2027-01-10', 'a', [max(1.2), max(1.3)]),
+      said('2027-01-10', 'b', [max(1.3)]),
+      // 기본과 최고는 서로 비교하지 않음
+      said('2027-01-17', 'a', [base(1.1)]),
+      said('2027-01-17', 'b', [max(1.3)]),
+      // 종류를 안 밝힌 금리는 세지 않음
+      said('2027-01-24', 'a', [{ kind: '모름', pct: 1.1 }]),
+      said('2027-01-24', 'b', [{ kind: '모름', pct: 1.3 }]),
+    ])!;
+    expect([h.compared, h.split]).toEqual([2, 1]);
+  });
+  it('최고가 같아도 기본이 다르면 다른 주로 한 번만 센다', () => {
+    const h = summarize([
+      said('2027-01-03', 'a', [base(1.0), max(1.3)]),
+      said('2027-01-03', 'b', [base(1.1), max(1.3)]),
+      said('2027-01-10', 'a', [max(1.3)]),
+    ])!;
+    expect([h.compared, h.split]).toEqual([1, 1]);
+  });
 });
