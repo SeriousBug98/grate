@@ -61,7 +61,7 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
     <span>넣을 금액</span>
     <span class="money"><input id="amount" inputmode="numeric" autocomplete="off" value="1,000" aria-describedby="amount-error" />만 원</span>
   </label>
-  <p id="go" class="go" role="status" hidden><a>고른 상품 보기</a></p>
+  <p id="go" class="go" role="status" hidden><span></span> <a>고른 상품 보기</a></p>
   <p id="amount-error" class="error" role="alert" hidden>1만 원부터 100억 원까지 숫자로 적어 주세요. 지금 보이는 이자는 <span id="amount-used">{amountText(PRINCIPAL)}</span>으로 계산한 값이에요.</p>
 </form>
 
@@ -299,12 +299,20 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
   const updateNextStep = setUpNextStep();
   let principal = 10_000_000;
   let byKey = false;
+  let opening = 0;
 
   function show(id: string) {
     for (const a of articles) a.hidden = a.id !== id;
     select.value = id;
     go.hidden = true;
     compare();
+  }
+
+  /** 다른 페이지로 가는 링크를 까닭과 함께 보여 준다 */
+  function offerLink(url: string, why = '') {
+    go.querySelector('span')!.textContent = why;
+    go.querySelector('a')!.href = url;
+    go.hidden = false;
   }
 
   /** 이 페이지에 있는 답을 보여 주고 주소를 맞춘다 */
@@ -319,15 +327,19 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
     const { url } = select.selectedOptions[0].dataset;
     if (document.getElementById(select.value)) return open(select.value);
     // 화살표 키는 한 칸 옮길 때마다 고른 것이 되기도 한다. 바로 떠나지 않고 링크를 보여 준다
-    if (byKey) {
-      go.querySelector('a')!.href = url!;
-      go.hidden = false;
-      return;
-    }
+    if (byKey) return offerLink(url!);
     // 뒤로 왔을 때 고른 상품과 화면이 어긋나지 않게 되돌려 놓고 떠난다
     select.value = articles.find((a) => !a.hidden)!.id;
+    if (!navigator.onLine) return offerLink(url!, '인터넷 연결이 끊겨서 열지 못했어요. 연결한 뒤에 눌러 주세요.');
+    // 금방 열리면 보이지 않고, 느릴 때만 알린다
+    opening = window.setTimeout(() => offerLink(url!, '고른 상품을 여는 중이에요. 오래 걸리면 다시 눌러 주세요.'), 500);
     location.href = url!;
   }
+  // 떠났다가 뒤로 오면 "여는 중"이 남아 있지 않게 한다
+  window.addEventListener('pagehide', () => {
+    clearTimeout(opening);
+    go.hidden = true;
+  });
 
   /** 상품 페이지를 옮겨 다녀도 적은 금액과 고른 조건을 잊지 않게 이 탭에만 적어 둔다 */
   function remember() {
