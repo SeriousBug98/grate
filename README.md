@@ -62,7 +62,7 @@ npm run og       # 상품마다의 공유 그림 → public/og/ (매칭표에 �
 
 | 금리 견주기 | 주마다 말해 온 금리 | 내 조건으로 비교 | 너비 320px |
 |---|---|---|---|
-| ![너비 390px 첫 화면. AI의 답과 지금 공시가 영수증 두 장으로 나란히 있고, 다른 숫자에 빨간 밑줄이 있다](docs/images/phone-1-receipts.png) | ![왜 다른지와 이자 차이 아래에, 주마다 AI가 말한 금리가 점으로 찍혀 있다](docs/images/phone-2-history.png) | ![첫 거래 조건을 누르자 이 상품의 금리가 오르고, 은행에 물어볼 글이 바뀌었다](docs/images/phone-3-conditions.png) | ![너비 320px에서도 영수증 두 장이 나란히 있다](docs/images/phone-4-narrow.png) |
+| ![너비 390px 첫 화면. AI의 답과 지금 공시가 영수증 두 장으로 나란히 있고, 다른 숫자에 빨간 밑줄이 있다](docs/images/phone-1-receipts.png) | ![왜 다른지 아래에, 주마다 AI가 말한 금리가 점으로 찍혀 있다](docs/images/phone-2-history.png) | ![첫 거래 조건을 누르자 이 상품의 금리가 오르고, 은행에 물어볼 글이 바뀌었다](docs/images/phone-3-conditions.png) | ![너비 320px에서도 영수증 두 장이 나란히 있다](docs/images/phone-4-narrow.png) |
 
 그림의 은행, 상품, 금리는 지어낸 값입니다. 공시 데이터를 저장소에 저장하지 않기 때문에 실제 화면을 찍어 두지 않습니다. 실제 값은 [공개 주소](https://grate-one.vercel.app)에서 볼 수 있습니다.
 
