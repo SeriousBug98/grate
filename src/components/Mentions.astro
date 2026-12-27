@@ -1,0 +1,46 @@
+---
+// 첫 화면 문장의 근거: AI 답마다 우대조건을 어디까지 적었는지
+import { aiOf } from '../lib/address.ts';
+import type { Mention, tallyMentions } from '../lib/mentions.ts';
+import { readable, shortDate } from '../lib/screen.ts';
+
+type Props = { question: { text: string; url: string }; tally: ReturnType<typeof tallyMentions> };
+const { question, tally } = Astro.props;
+const { total, weeks, groups } = tally;
+
+const MEANING: Record<Mention['said'], string> = {
+  '조건의 몫을 적음': '조건과 그 조건이 올리는 금리를 함께 적은 답이에요.',
+  '빼면 알 수 있음': '직접 적지는 않았지만, 최고금리에서 기본금리를 빼면 짐작할 수 있는 답이에요.',
+  '조건 이름만 적음': '어떤 조건인지는 적었지만, 하나가 금리를 얼마나 올리는지는 없는 답이에요.',
+  '우대조건만 언급': '우대조건을 확인하라고 했지만, 어떤 조건인지는 없는 답이에요.',
+  '언급 없음': '우대금리 이야기가 없는 답이에요.',
+};
+---
+
+<section class="tally" id="conditions">
+  <h2>AI 답 {total}편이 우대조건을 어디까지 적었는지 봤어요</h2>
+  <p>
+    "<a href={question.url}>{question.text}</a>"라고 물은 {weeks.count}주({shortDate(weeks.from)}~{shortDate(weeks.to)} 주)의 답이에요. Claude로 답 전문을 읽고 나눴어요.
+  </p>
+  {
+    groups.map(({ said, items }) => (
+      <details>
+        <summary>
+          {said} <b>{items.length}</b>
+        </summary>
+        <p class="note">{MEANING[said]}</p>
+        <ul>
+          {items.map(({ week, model, quote, note }) => (
+            <li>
+              <span class="note">
+                {shortDate(week)} 주 {aiOf(model).name}
+              </span>
+              {quote && <q>{readable(quote)}</q>}
+              {note && <span class="note">{note}</span>}
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))
+  }
+</section>

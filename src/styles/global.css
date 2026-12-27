@@ -71,6 +71,13 @@ h1 {
   text-wrap: balance;
 }
 
+.fact {
+  margin-top: 0.75rem;
+}
+.fact a {
+  white-space: nowrap;
+}
+
 .pick {
   display: grid;
   grid-template-columns: 1fr 8.5rem;
@@ -419,6 +426,10 @@ blockquote {
 }
 .tally li .note {
   display: block;
+}
+.tally q {
+  quotes: none;
+  font-size: 0.9375rem;
 }
 .tally details > :last-child:not(summary) {
   padding-bottom: 0.75rem;

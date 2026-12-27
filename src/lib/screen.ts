@@ -40,7 +40,8 @@ export function readable(quote: string): string {
   return quote
     .replace(/\(\[[^\]]*\]\([^)]*\)\)/g, '')
     .replace(/\[[\d, ]+\]/g, '')
-    .replace(/\*\*|_X\w+_\d+/g, '')
+    .replace(/\\(?=[^\w\s])/g, '')
+    .replace(/\*+|_X\w+_\d+/g, '')
     .replace(/^\s*\||\|\s*$/g, '')
     .replace(/\s*\|\s*/g, ' · ')
     .replace(/\s+/g, ' ')
