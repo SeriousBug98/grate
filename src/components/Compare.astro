@@ -109,7 +109,7 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
         </div>
       )}
       {absentHistory ? (
-        <History history={absentHistory} option={now?.option} totalWeeks={totalWeeks} />
+        <History history={absentHistory} option={now?.option} totalWeeks={totalWeeks} questionUrl={question.url} />
       ) : (
         <section class="history">
           <h3>AI 답에 나온 적이 있어요</h3>
@@ -232,7 +232,7 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
           </details>
         </section>
 
-        {history && <History history={history} option={j.option} totalWeeks={totalWeeks} />}
+        {history && <History history={history} option={j.option} totalWeeks={totalWeeks} questionUrl={question.url} />}
       </article>
     );
   })
