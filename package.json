@@ -17,7 +17,9 @@
     "extract": "node scripts/extract-answers.ts",
     "match": "node scripts/match-products.ts",
     "judge": "node scripts/judge-answers.ts",
-    "og": "node scripts/make-og.ts"
+    "og": "node scripts/make-og.ts",
+    "phone": "node scripts/check-phone.ts",
+    "phone:shots": "node scripts/make-phone-shots.ts"
   },
   "dependencies": {
     "astro": "^7.5.2"

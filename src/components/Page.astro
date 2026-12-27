@@ -43,6 +43,10 @@ const officialMonth = monthText(products[0].month);
       <a class="name" href="/">그 금리</a>
       <p class="edition">AI 답 {shortDate(week)} 주 · 공시 {checked} 확인</p>
     </header>
+    <p id="stale" class="notice" role="status" data-checked={checkedAt.toISOString()} data-week={week} hidden></p>
+    <noscript>
+      <p class="notice">자바스크립트가 꺼져 있어서 상품, 금액, 조건을 바꿀 수 없어요. 지금 보이는 이자는 1,000만 원으로 계산한 값이에요.</p>
+    </noscript>
 
     <main>
       <slot />
@@ -58,3 +62,12 @@ const officialMonth = monthText(products[0].month);
     </footer>
   </body>
 </html>
+
+<script>
+  import { staleNotes } from '../lib/fresh.ts';
+
+  const stale = document.querySelector<HTMLElement>('#stale')!;
+  const notes = staleNotes(stale.dataset.checked!, stale.dataset.week!, new Date());
+  stale.textContent = notes.join(' ');
+  stale.hidden = !notes.length;
+</script>
