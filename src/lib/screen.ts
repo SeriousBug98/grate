@@ -1,25 +1,8 @@
-// 화면에 보여 줄 비교 상품과 설명 문장을 만든다.
-import type { Option, Product } from './finlife.ts';
+// 화면에 보여 줄 설명 문장을 만든다.
 import type { Judgement } from './judge.ts';
 
 export const pct = (n: number) => `${n.toFixed(2)}%`;
 export const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
-
-export type Offer = { product: Product; option: Option };
-
-/** 같은 기간에 기본금리가 더 높은 예금. 같은 은행 1개, 다른 은행 2개(은행마다 하나). */
-export function higherDeposits(mine: Product, option: Option, products: Product[]): { sameBank: Offer | null; others: Offer[] } {
-  const offers = products
-    .filter((p) => p.type === '예금')
-    .flatMap((product) => product.options.map((o) => ({ product, option: o })))
-    .filter((x) => x.option.months === option.months && x.option.base !== null && x.option.base > option.base!)
-    .sort((a, b) => b.option.base! - a.option.base!);
-  const best = offers.filter((x, i) => offers.findIndex((o) => o.product.finCoNo === x.product.finCoNo) === i);
-  return {
-    sameBank: best.find((x) => x.product.finCoNo === mine.finCoNo) ?? null,
-    others: best.filter((x) => x.product.finCoNo !== mine.finCoNo).slice(0, 2),
-  };
-}
 
 /** "왜 다른가요?"에 쓰는 설명. 확인하지 못한 이유는 단정하지 않는다. */
 export function explain(j: Extract<Judgement, { ai: unknown }>, asOf: string | null): string {

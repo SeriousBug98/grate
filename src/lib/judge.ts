@@ -47,7 +47,7 @@ export function judge(said: Said, matches: Match[], products: Product[]): Judgem
 }
 
 /** 같은 기간에 여러 줄이 있으면 정액적립식, 단리 순서로 먼저 쓴다. */
-function pickOption(product: Product, months: number): Option | undefined {
+export function pickOption(product: Product, months: number): Option | undefined {
   const rank = (o: Option) => (o.saving === '자유적립식' ? 2 : 0) + (o.interest === '단리' ? 0 : 1);
   return product.options.filter((o) => o.months === months).sort((a, b) => rank(a) - rank(b))[0];
 }

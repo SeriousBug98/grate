@@ -1,10 +1,12 @@
 ---
 import { afterTaxInterestDeposit } from '../lib/calc.ts';
 import type { Judgement } from '../lib/judge.ts';
-import { explain, higherDeposits, pct, readable, won } from '../lib/screen.ts';
-import { loadWeek } from '../lib/week.ts';
+import { CHIPS } from '../lib/conditions.ts';
+import { offerRows } from '../lib/offers.ts';
+import { explain, pct, readable, won } from '../lib/screen.ts';
+import { loadWeek, offerId } from '../lib/week.ts';
 
-const { week, question, judged, products, checkedAt } = await loadWeek();
+const { week, question, judged, products, offers, checkedAt } = await loadWeek();
 
 const title = '그 금리 — AI가 말한 예금 금리, 지금 공시와 맞춰 보세요';
 const description =
@@ -51,7 +53,12 @@ const officialMonth = `${month.slice(0, 4)}년 ${Number(month.slice(4))}월`;
 const SAID = { 기본: '기본금리', 최고: '최고금리', 모름: '기본인지 최고인지 안 적힘' };
 /** "4.11%예요"가 % 뒤에서 줄이 나뉘지 않게 한다 */
 const keep = (s: string) => s.replace(/%(?=[가-힣])/g, '%\u2060');
-const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
+
+// 처음 보이는 상품의 비교 줄은 HTML에 미리 넣고, 그 뒤에는 브라우저가 같은 코드로 다시 만든다
+const first = compared.find((c) => c.item.type === '예금')!;
+const firstMonths = first.j.option.months;
+const firstOffers = offers[firstMonths];
+const firstRows = offerRows(firstOffers.find((o) => o.id === offerId(first.j.product))!, firstOffers, [], PRINCIPAL, firstMonths);
 ---
 
 <html lang="ko">
@@ -104,8 +111,6 @@ const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
           const aiWon = interest(principal, j.ai.pct, months);
           const officialWon = interest(principal, j.official.pct, months);
           const same = j.verdict === '공시와 같음';
-          const { sameBank, others } = higherDeposits(j.product, j.option, products);
-          const offers = [...(sameBank ? [{ ...sameBank, where: '같은 은행' }] : []), ...others.map((o) => ({ ...o, where: '다른 은행' }))];
           return (
             <article
               id={id}
@@ -113,7 +118,7 @@ const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
               data-deposit={deposit ? '' : undefined}
               data-ai={j.ai.pct}
               data-official={j.official.pct}
-              data-base={j.option.base}
+              data-offer={deposit ? offerId(j.product) : undefined}
               data-months={months}
               data-limit={limit ?? undefined}
             >
@@ -192,38 +197,46 @@ const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
                   )}
                 </details>
               </section>
-
-              {deposit && (
-                <section class="next">
-                  <h3>조건 없이 더 높은 {months}개월 예금</h3>
-                  {offers.length === 0 ? (
-                    <p>지금 공시에는 이 상품보다 기본금리가 높은 예금이 없어요.</p>
-                  ) : (
-                    <ul>
-                      {offers.map((o) => (
-                        <li>
-                          <p class="where">{o.where}</p>
-                          <p class="offer">
-                            {o.product.company} {oneLine(o.product.name)}
-                            {o.product.restricted && <span class="note">가입 대상: {oneLine(o.product.members)}</span>}
-                          </p>
-                          <p class="offer-rate">
-                            {pct(o.option.base!)}
-                            <span data-out="offer" data-rate={o.option.base} data-offer-limit={o.product.limit ?? undefined}>
-                              +{won(interest(Math.min(PRINCIPAL, o.product.limit ?? Infinity), o.option.base!, months) - interest(principal, j.option.base!, months))}
-                            </span>
-                          </p>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <p class="note">이 상품의 기본금리 {pct(j.option.base!)}와 비교한 세후 이자 차이예요. 공시 금리가 높은 순서이고, 가입 권유가 아니에요.</p>
-                </section>
-              )}
             </article>
           );
         })
       }
+
+      <section class="next" id="next">
+        <h2>내 조건으로 더 높은 <span id="next-months">{firstMonths}</span>개월 예금</h2>
+        <fieldset class="chips">
+          <legend>해당하는 조건을 누르면 다시 비교해요</legend>
+          {
+            CHIPS.map((chip) => (
+              <label>
+                <input type="checkbox" name="chip" value={chip} autocomplete="off" />
+                <span>{chip}</span>
+              </label>
+            ))
+          }
+        </fieldset>
+        <ul id="offers" aria-live="polite">
+          {
+            firstRows.map((row, n) => (
+              <li class={n ? undefined : 'mine'}>
+                <p class="where">{row.where}</p>
+                <p class="offer">{row.title}</p>
+                <p class="offer-rate">
+                  {pct(row.rate)}
+                  <span>{row.diff === null ? '' : `+${won(row.diff)}`}</span>
+                </p>
+                <div class="notes">{row.notes.map((text) => <p class="note">{text}</p>)}</div>
+              </li>
+            ))
+          }
+        </ul>
+        <p id="same-order" class="note" role="status" hidden>고른 조건을 넣어도 이 순서는 그대로예요. 더 높은 예금들이 이 조건으로 금리를 더 주지 않아요.</p>
+        <p id="no-offers" hidden={firstRows.length > 1}>이 조건에서는 이 상품보다 금리가 높은 예금이 공시에 없어요.</p>
+        <p class="note">
+          차이는 이 상품과 비교한 세후 이자예요. 공시 금리가 높은 순서이고, 가입 권유가 아니에요. "첫 거래"의 뜻은 은행마다 조금씩 달라요.
+        </p>
+      </section>
+      <script type="application/json" id="offer-data" set:html={JSON.stringify(offers).replace(/</g, '\\u003c')} />
 
       <section class="tally">
         <h2>이번 주 AI 답을 모두 맞춰 봤어요</h2>
@@ -285,16 +298,62 @@ const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
 
     <script>
       import { afterTaxInterestDeposit } from '../lib/calc.ts';
+      import type { Chip } from '../lib/conditions.ts';
+      import { offerRows, type Offer } from '../lib/offers.ts';
 
       const select = document.querySelector<HTMLSelectElement>('#product')!;
       const amount = document.querySelector<HTMLInputElement>('#amount')!;
       const error = document.querySelector<HTMLElement>('#amount-error')!;
       const articles = [...document.querySelectorAll<HTMLElement>('main > article')];
+      const next = document.querySelector<HTMLElement>('#next')!;
+      const list = document.querySelector<HTMLElement>('#offers')!;
+      const chipBoxes = [...document.querySelectorAll<HTMLInputElement>('[name="chip"]')];
+      const offers: Record<string, Offer[]> = JSON.parse(document.querySelector('#offer-data')!.textContent!);
       const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
+      let principal = 10_000_000;
 
       function show(id: string) {
         for (const a of articles) a.hidden = a.id !== id;
         select.value = id;
+        compare();
+      }
+
+      /** 고른 상품, 금액, 조건으로 비교 줄을 다시 만든다 */
+      function compare() {
+        const article = document.getElementById(select.value)!;
+        const months = article.dataset.months!;
+        const mine = offers[months]?.find((o) => o.id === article.dataset.offer);
+        next.hidden = !mine;
+        if (!mine) return;
+        const chips = chipBoxes.filter((c) => c.checked).map((c) => c.value as Chip);
+        const rows = offerRows(mine, offers[months], chips, principal, Number(months));
+        // 눌러도 바뀌지 않으면 고장이 아니라 결과가 같은 것임을 알려 준다
+        const plain = offerRows(mine, offers[months], [], principal, Number(months));
+        document.querySelector<HTMLElement>('#same-order')!.hidden =
+          !chips.length || rows.length === 1 || JSON.stringify(plain) !== JSON.stringify(rows);
+        document.querySelector('#next-months')!.textContent = months;
+        document.querySelector<HTMLElement>('#no-offers')!.hidden = rows.length > 1;
+        const template = list.firstElementChild!;
+        list.replaceChildren(
+          ...rows.map((row, n) => {
+            const li = template.cloneNode(true) as HTMLElement;
+            li.className = n ? '' : 'mine';
+            li.querySelector('.where')!.textContent = row.where;
+            li.querySelector('.offer')!.textContent = row.title;
+            const diff = document.createElement('span');
+            if (row.diff !== null) diff.textContent = `${row.diff < 0 ? '−' : '+'}${won(Math.abs(row.diff))}`;
+            li.querySelector('.offer-rate')!.replaceChildren(`${row.rate.toFixed(2)}%`, diff);
+            li.querySelector('.notes')!.replaceChildren(
+              ...row.notes.map((text) => {
+                const p = document.createElement('p');
+                p.className = 'note';
+                p.textContent = text;
+                return p;
+              }),
+            );
+            return li;
+          }),
+        );
       }
 
       function calculate() {
@@ -303,12 +362,12 @@ const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
         error.hidden = ok;
         amount.setAttribute('aria-invalid', String(!ok));
         if (!ok) return;
-        const principal = man * 10_000;
+        principal = man * 10_000;
         for (const a of articles) {
           if (a.dataset.deposit === undefined) continue;
           const months = Number(a.dataset.months);
-          const capped = (limit?: string) => Math.min(principal, limit ? Number(limit) : Infinity);
-          const mine = (rate?: string) => afterTaxInterestDeposit(capped(a.dataset.limit), Number(rate), months);
+          const capped = Math.min(principal, Number(a.dataset.limit ?? Infinity));
+          const mine = (rate?: string) => afterTaxInterestDeposit(capped, Number(rate), months);
           const set = (name: string, text: string) => {
             for (const el of a.querySelectorAll(`[data-out="${name}"]`)) el.textContent = text;
           };
@@ -317,14 +376,12 @@ const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
           set('ai', won(mine(a.dataset.ai)));
           set('official', won(mine(a.dataset.official)));
           set('gap', won(Math.abs(mine(a.dataset.ai) - mine(a.dataset.official))));
-          set('principal', `${(capped(a.dataset.limit) / 10_000).toLocaleString('ko-KR')}만 원`);
-          for (const el of a.querySelectorAll<HTMLElement>('[data-out="offer"]')) {
-            const diff = afterTaxInterestDeposit(capped(el.dataset.offerLimit), Number(el.dataset.rate), months) - mine(a.dataset.base);
-            el.textContent = `${diff < 0 ? '−' : '+'}${won(Math.abs(diff))}`;
-          }
+          set('principal', `${(capped / 10_000).toLocaleString('ko-KR')}만 원`);
         }
+        compare();
       }
 
+      for (const box of chipBoxes) box.addEventListener('change', compare);
       select.addEventListener('change', () => show(select.value));
       amount.addEventListener('input', calculate);
       amount.addEventListener('blur', () => {
@@ -529,7 +586,7 @@ const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
     margin-top: 1.25rem;
   }
   .why h3,
-  .next h3,
+  .next h2,
   .tally h2 {
     font-size: 1.125rem;
     line-height: 1.4;
@@ -565,6 +622,57 @@ const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
     padding-top: 1.25rem;
     border-top: 2px solid var(--bankbook);
   }
+  .chips {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .chips legend {
+    padding: 0;
+    font-size: 0.875rem;
+    color: var(--soft);
+  }
+  .chips label {
+    position: relative;
+    display: inline-block;
+    margin: 0.625rem 0.25rem 0.25rem 0;
+  }
+  .chips input {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .chips span {
+    display: block;
+    padding: 0.5rem 0.8125rem;
+    border: 1.5px solid var(--bankbook);
+    border-radius: 1.5rem;
+    color: var(--bankbook);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .chips input:checked + span {
+    background: var(--bankbook);
+    color: #fff;
+  }
+  .chips input:focus-visible + span {
+    outline: 3px solid var(--bankbook);
+    outline-offset: 2px;
+  }
+  .next .mine {
+    padding-inline: 0.75rem;
+    background: rgb(255 255 255 / 0.55);
+    border-bottom: 0;
+  }
+  .notes {
+    grid-column: 1 / -1;
+  }
+  #offers {
+    margin-top: 0.625rem;
+  }
   .next li {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -580,10 +688,6 @@ const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
   .offer {
     font-weight: 600;
     line-height: 1.45;
-  }
-  .offer .note {
-    display: block;
-    font-weight: 400;
   }
   .offer-rate {
     text-align: right;
