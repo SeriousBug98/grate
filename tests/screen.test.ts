@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Option, Product } from '../src/lib/finlife.ts';
 import type { Judgement } from '../src/lib/judge.ts';
-import { amountText, explain, readable } from '../src/lib/screen.ts';
+import { amountText, explain, longDate, readable } from '../src/lib/screen.ts';
 
 // 회사, 상품, 금리는 모두 가상 값이다
 const option = (base: number, max = base, months = 12): Option => ({ months, base, max, interest: '단리', saving: null });
@@ -60,5 +60,12 @@ describe('amountText', () => {
 
   it('만 원으로 떨어지지 않으면 원까지 그대로 적는다', () => {
     expect(amountText(10_005_000)).toBe('10,005,000원');
+  });
+});
+
+describe('longDate', () => {
+  it('연도까지 적고 앞의 0은 뺀다', () => {
+    expect(longDate('2027-01-05')).toBe('2027년 1월 5일');
+    expect(longDate('2027-11-20')).toBe('2027년 11월 20일');
   });
 });

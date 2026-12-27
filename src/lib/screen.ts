@@ -14,6 +14,8 @@ export function amountText(n: number): string {
 
 /** "2027-01-03" → "1월 3일" */
 export const shortDate = (iso: string) => `${Number(iso.slice(5, 7))}월 ${Number(iso.slice(8, 10))}일`;
+/** "2027-01-03" → "2027년 1월 3일" */
+export const longDate = (iso: string) => `${Number(iso.slice(0, 4))}년 ${shortDate(iso)}`;
 /** "202701" → "2027년 1월" */
 export const monthText = (yyyymm: string) => `${yyyymm.slice(0, 4)}년 ${Number(yyyymm.slice(4))}월`;
 

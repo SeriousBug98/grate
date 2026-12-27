@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { googleUrl, icsFile, maturityDate } from '../src/lib/calendar.ts';
+import { googleUrl, icsFile, localDate, maturityDate } from '../src/lib/calendar.ts';
 
 describe('maturityDate', () => {
   it.each([
@@ -11,6 +11,13 @@ describe('maturityDate', () => {
     ['2027-12-31', 24, '2029-12-31'],
   ])('%s에 맡겨 %d개월이면 %s', (start, months, end) => {
     expect(maturityDate(start, months)).toBe(end);
+  });
+});
+
+describe('localDate', () => {
+  it('보는 사람의 시간대로 날짜를 적는다', () => {
+    expect(localDate(new Date(2027, 0, 5, 0, 30))).toBe('2027-01-05');
+    expect(localDate(new Date(2027, 10, 20, 23, 59))).toBe('2027-11-20');
   });
 });
 

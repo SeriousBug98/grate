@@ -15,6 +15,8 @@ export type Offer = {
   limit: number | null;
   /** 가입 대상에 제한이 있으면 그 원문 */
   members: string | null;
+  /** 이 서비스에 상품 페이지가 있으면 그 주소 */
+  path: string | null;
 };
 
 export const applied = (o: Offer, chips: Chip[]) => (o.bonuses ?? []).filter((b) => chips.includes(b.chip));

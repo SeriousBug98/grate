@@ -4,7 +4,7 @@ import type { Offer } from '../src/lib/offers.ts';
 
 // 회사, 상품, 금리는 모두 가상 값이다
 const offer = (over: Partial<Offer> = {}): Offer => ({
-  id: '가-1', bank: '가', company: '가나은행', name: '하늘예금', base: 1.1, max: 1.1, bonuses: [], limit: null, members: null, ...over,
+  id: '가-1', bank: '가', company: '가나은행', name: '하늘예금', base: 1.1, max: 1.1, bonuses: [], limit: null, members: null, path: null, ...over,
 });
 const first = { chip: '첫 거래' as const, pct: 0.2, text: '' };
 const online = { chip: '비대면 가입' as const, pct: 0.1, text: '' };
