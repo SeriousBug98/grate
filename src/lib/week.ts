@@ -6,15 +6,18 @@ import type { Item } from '../../scripts/extract.ts';
 import { readBonuses } from './conditions.ts';
 import { fetchProducts, type Option, type Product } from './finlife.ts';
 import { summarize, type Said } from './history.ts';
-import { aiOf, fullName, productPath } from './address.ts';
-import { judge, pickOption, type Judgement } from './judge.ts';
+import { answerUrls, fullName, productPath } from './address.ts';
+import { currentOption, judge, pickOption, type Judgement } from './judge.ts';
 import { neededOffers, type Offer } from './offers.ts';
 
 type Answers = { week: string; question: { slug: string; text: string; url: string }; items: Item[] };
 export type Judged = { item: Item; judgement: Judgement };
 type Compared = Extract<Judgement, { ai: unknown }>;
-/** 화면에 나란히 놓을 수 있는 AI 답 하나. by는 AI 이름의 주소 조각 */
-export type Row = { id: string; item: Item; j: Compared; path: string; by: string };
+/** 화면에 나란히 놓을 수 있는 AI 답 하나 */
+export type Row = { id: string; item: Item; j: Compared; path: string; url: string };
+type Key = Pick<Product, 'type' | 'finCoNo' | 'finPrdtCd'>;
+/** AI 답에 한 번이라도 나온 상품. 지금 공시에 금리가 없으면 now가 null */
+export type Tracked = { key: Key; name: string; now: { product: Product; option: Option } | null };
 export const ORDER = ['공시와 다름', '최고금리만 말함', '공시와 같음'] as const;
 
 const files = import.meta.glob<Answers>('../../data/answers/*/financial-banks-transactional-general.json', { eager: true, import: 'default' });
@@ -25,8 +28,8 @@ const cache = globalThis as { finlife?: Promise<Product[]> };
 const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
 /** 공시의 회사 이름을 흔히 부르는 이름으로 바꾼다 */
 const companyName = (s: string) => (s === '한국스탠다드차타드은행' ? 'SC제일은행' : s.replace(/주식회사/, '').trim());
-export const offerId = (p: Product) => `${p.finCoNo}-${p.finPrdtCd}`;
-export const productName = (p: Product) => fullName(companyName(p.company), oneLine(p.name));
+export const offerId = (p: Omit<Key, 'type'>) => `${p.finCoNo}-${p.finPrdtCd}`;
+const productName = (p: Product) => fullName(companyName(p.company), oneLine(p.name));
 
 /** 그 기간의 모든 예금을 조건 비교에 쓸 모양으로 바꾼다. */
 function depositOffers(products: Product[], months: number): Offer[] {
@@ -68,7 +71,7 @@ function sayings(): Map<string, Said[]> {
 const gap = (j: Compared) => Math.abs(j.ai.pct - j.official.pct);
 /** 차이가 큰 답부터. 예금을 앞에 둔다: 이자 차이를 금액으로 보여 줄 수 있다 */
 function compareRows(judged: Judged[]): Row[] {
-  return judged
+  const rows = judged
     .flatMap(({ item, judgement }) => ('ai' in judgement ? [{ item, j: judgement }] : []))
     .sort(
       (a, b) =>
@@ -76,7 +79,9 @@ function compareRows(judged: Judged[]): Row[] {
         Number(a.item.type === '적금') - Number(b.item.type === '적금') ||
         gap(b.j) - gap(a.j),
     )
-    .map((c, n) => ({ ...c, id: `r${n}`, path: productPath(c.j.product), by: aiOf(c.item.model).slug }));
+    .map((c, n) => ({ ...c, id: `r${n}`, path: productPath(c.j.product) }));
+  const urls = answerUrls(rows.map(({ path, item }) => ({ path, model: item.model })));
+  return rows.map((row, n) => ({ ...row, url: urls[n] }));
 }
 
 export async function loadWeek() {
@@ -102,22 +107,31 @@ export async function loadWeek() {
   }
 
   const said = sayings();
-  const saidOf = (p: Product) => said.get(`${p.type}/${offerId(p)}`) ?? [];
-  // AI 답에 한 번이라도 나온 상품. 이번 주에 안 나와도 주소가 사라지지 않게 모두 페이지로 만든다
-  const tracked = products.flatMap((product) => {
-    const option = pickOption(product, 12);
-    return saidOf(product).length && option && option.base !== null && option.max !== null ? [{ product, option }] : [];
-  });
+  const saidOf = (key: Key) => said.get(`${key.type}/${offerId(key)}`) ?? [];
+  // 이번 주 답이나 지금 공시에서 빠져도 주소가 사라지지 않게, 매칭표의 모든 상품을 페이지로 만든다
+  const tracked = new Map<string, Tracked>();
+  for (const m of matches) {
+    if (!m.fin_co_no || !m.fin_prdt_cd) continue;
+    const key = { type: m.type, finCoNo: m.fin_co_no, finPrdtCd: m.fin_prdt_cd } as Key;
+    if (tracked.has(productPath(key)) || !saidOf(key).length) continue;
+    const product = products.find((p) => p.type === key.type && offerId(p) === offerId(key));
+    const option = product && currentOption(product);
+    tracked.set(productPath(key), {
+      key,
+      name: product ? productName(product) : fullName(m.bank, m.product),
+      now: product && option ? { product, option } : null,
+    });
+  }
   return {
     week: latest.week,
     question: latest.question,
     judged,
     rows: compareRows(judged),
-    tracked,
+    tracked: [...tracked.values()],
     products,
     offersFor,
     saidOf,
-    historyOf: (p: Product) => summarize(saidOf(p)),
+    historyOf: (key: Key) => summarize(saidOf(key)),
     totalWeeks: new Set([...said.values()].flat().map((s) => s.week)).size,
     checkedAt: new Date(),
   };

@@ -34,9 +34,9 @@ const NOT_COMPARED = [
             {verdict} <b>{rows.length}</b>
           </summary>
           <ul>
-            {rows.map(({ item, j, path, by }) => (
+            {rows.map(({ id, item, j, url }) => (
               <li>
-                <a href={`${path}#${by}`}>
+                <a href={url} data-show={id}>
                   {item.bank} {item.product}
                 </a>
                 <span class="note">

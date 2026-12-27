@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { judge } from '../src/lib/judge.ts';
+import { currentOption, judge } from '../src/lib/judge.ts';
 import type { Option, Product } from '../src/lib/finlife.ts';
 
 // 회사, 상품, 금리는 모두 가상 값이다
@@ -86,5 +86,18 @@ describe('judge: 비교할 공시 줄', () => {
     expect(run([{ kind: '기본', pct: 1.05 }], {}, deposits)).toMatchObject({ option: { interest: '단리' } });
     const savings = [option({ saving: '자유적립식', base: 1 }), option({ saving: '정액적립식', interest: '복리' })];
     expect(run([{ kind: '기본', pct: 1.05 }], {}, savings, '적금')).toMatchObject({ option: { saving: '정액적립식' } });
+  });
+});
+
+describe('currentOption', () => {
+  it('12개월 금리를 쓴다', () => {
+    expect(currentOption(product([option({ months: 6 }), option()]))?.months).toBe(12);
+  });
+  it('12개월이 없거나 비어 있으면 가장 가까운 기간을 쓴다', () => {
+    expect(currentOption(product([option({ months: 1 }), option({ months: 6 })]))?.months).toBe(6);
+    expect(currentOption(product([option({ base: null }), option({ months: 24 })]))?.months).toBe(24);
+  });
+  it('읽을 수 있는 금리가 없으면 없다고 한다', () => {
+    expect(currentOption(product([option({ max: null })]))).toBeUndefined();
   });
 });

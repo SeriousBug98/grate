@@ -5,10 +5,15 @@ import type { Option } from '../lib/finlife.ts';
 import type { History } from '../lib/history.ts';
 import { pct, shortDate } from '../lib/screen.ts';
 
-type Props = { history: History; option: Option; totalWeeks: number };
+type Props = {
+  history: History;
+  /** 지금 공시. 공시에 없는 상품이면 비운다 */
+  option?: Option;
+  totalWeeks: number;
+};
 const { history, option, totalWeeks } = Astro.props;
 // 점 그림의 가로 위치. 양 끝 점이 잘리지 않게 조금 안쪽에 둔다
-const said = [...history.weeks.flatMap((w) => [w.low, w.high]), option.max!];
+const said = [...history.weeks.flatMap((w) => [w.low, w.high]), ...(option ? [option.max!] : [])];
 const [low, high] = [Math.min(...said), Math.max(...said)];
 const at = (rate: number) => `${high === low ? 50 : 6 + (88 * (rate - low)) / (high - low)}%`;
 ---
@@ -24,7 +29,7 @@ const at = (rate: number) => `${high === low ? 50 : 6 + (88 * (rate - low)) / (h
       <li>
         <span class="week">{shortDate(w.week)}</span>
         <span class="track" aria-hidden="true">
-          <i class="now" style={`left:${at(option.max!)}`} />
+          {option && <i class="now" style={`left:${at(option.max!)}`} />}
           {w.points.map((p) => (
             <i
               class:list={['dot', !p.isMax && 'open']}
@@ -40,7 +45,7 @@ const at = (rate: number) => `${high === low ? 50 : 6 + (88 * (rate - low)) / (h
   <ul class="legend">
     <li><i class="dot" />최고금리</li>
     <li><i class="dot open" />기본금리거나 종류를 안 밝힘</li>
-    <li><i class="now" />지금 공시{option.base === option.max ? '' : ' 최고금리'} {pct(option.max!)}</li>
+    {option && <li><i class="now" />지금 공시{option.base === option.max ? '' : ' 최고금리'} {pct(option.max!)}</li>}
   </ul>
   <p class="note">점이 클수록 같은 금리를 말한 답이 많아요. 지난 주의 공시는 저장하지 않아서, 그때 답이 공시와 같았는지는 알 수 없어요.</p>
   <details>

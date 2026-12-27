@@ -48,6 +48,15 @@ export function judge(said: Said, matches: Match[], products: Product[]): Judgem
   return { verdict: '공시와 같음', ai, official: base, ...shared };
 }
 
+/** 기간을 말하지 않고 보여 줄 때 쓰는 줄. 12개월이 없으면 가장 가까운 기간을 쓴다. */
+export function currentOption(product: Product): Option | undefined {
+  const far = (months: number) => Math.abs(months - DEFAULT_MONTHS);
+  return [...new Set(product.options.map((o) => o.months))]
+    .sort((a, b) => far(a) - far(b))
+    .map((months) => pickOption(product, months)!)
+    .find((o) => o.base !== null && o.max !== null);
+}
+
 /** 같은 기간에 여러 줄이 있으면 정액적립식, 단리 순서로 먼저 쓴다. */
 export function pickOption(product: Product, months: number): Option | undefined {
   const rank = (o: Option) => (o.saving === '자유적립식' ? 2 : 0) + (o.interest === '단리' ? 0 : 1);

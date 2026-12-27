@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aiOf, fullName, productPath, productTitle } from '../src/lib/address.ts';
+import { aiOf, answerUrls, fullName, productPath, productTitle } from '../src/lib/address.ts';
 
 // 회사 번호, 상품 코드, 금리는 모두 가상 값이다
 describe('productPath', () => {
@@ -22,6 +22,19 @@ describe('aiOf', () => {
   });
 });
 
+describe('answerUrls', () => {
+  it('한 상품에 같은 AI의 답이 여럿이면 번호를 붙여 주소를 나눈다', () => {
+    const [a, b] = ['/deposit/0099999-1/', '/deposit/0099999-2/'];
+    const claude = 'anthropic/claude-haiku-9';
+    expect(answerUrls([{ path: a, model: claude }, { path: b, model: claude }, { path: a, model: 'openai/x' }, { path: a, model: claude }])).toEqual([
+      `${a}#claude`,
+      `${b}#claude`,
+      `${a}#chatgpt`,
+      `${a}#claude-2`,
+    ]);
+  });
+});
+
 describe('productTitle', () => {
   // 답마다 금리와 판정이 달라서, 제목에 하나만 적으면 AI가 모두 그렇게 말한 것처럼 보인다
   it('금리 대신 이번 주 답이 몇 개인지 적는다', () => {
@@ -29,6 +42,12 @@ describe('productTitle', () => {
   });
   it('이번 주 답이 없으면 지난 기록이 있다고 적는다', () => {
     expect(productTitle('가나은행 하늘예금', 0)).toBe('가나은행 하늘예금 금리, 지금 공시와 AI가 말했던 금리 | 그 금리');
+  });
+});
+
+describe('productTitle: 공시에 없는 상품', () => {
+  it('공시를 보여 준다고 적지 않는다', () => {
+    expect(productTitle('가나은행 하늘예금', 0, false)).toBe('가나은행 하늘예금 금리, AI가 말했던 금리 | 그 금리');
   });
 });
 
