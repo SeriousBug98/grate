@@ -23,5 +23,20 @@
   {"bank": "우리은행", "product": "우리 첫거래우대 정기예금", "type": "예금", "status": "없음", "fin_co_no": null, "fin_prdt_cd": null, "note": "2026-12-25 확인"},
   {"bank": "우리은행", "product": "우리WON모바일 적금", "type": "적금", "status": "없음", "fin_co_no": null, "fin_prdt_cd": null, "note": "2026-12-25 확인"},
   {"bank": "새마을금고", "product": "MG더뱅킹정기예금", "type": "예금", "status": "없음", "fin_co_no": null, "fin_prdt_cd": null, "note": "상호금융은 금감원 API에 없음"},
-  {"bank": "신협", "product": "영광굴비골 유니온정기예탁금", "type": "예금", "status": "없음", "fin_co_no": null, "fin_prdt_cd": null, "note": "상호금융은 금감원 API에 없음"}
+  {"bank": "신협", "product": "영광굴비골 유니온정기예탁금", "type": "예금", "status": "없음", "fin_co_no": null, "fin_prdt_cd": null, "note": "상호금융은 금감원 API에 없음"},
+  {"bank": "SC제일", "product": "e-그린세이브예금", "type": "예금", "status": "같음", "fin_co_no": "0010002", "fin_prdt_cd": "00320342", "note": "공시의 회사 이름은 한국스탠다드차타드은행"},
+  {"bank": "Sh수협", "product": "헤이(Hey)정기예금", "type": "예금", "status": "같음", "fin_co_no": "0014807", "fin_prdt_cd": "10120114700011", "note": ""},
+  {"bank": "SH수협은행", "product": "헤이(Hey)정기예금", "type": "예금", "status": "같음", "fin_co_no": "0014807", "fin_prdt_cd": "10120114700011", "note": ""},
+  {"bank": "케이뱅크", "product": "내맘대로 이자받는 정기예금", "type": "예금", "status": "같음", "fin_co_no": "0014674", "fin_prdt_cd": "01013000100000000026", "note": ""},
+  {"bank": "동양저축은행", "product": "정기예금", "type": "예금", "status": "같음", "fin_co_no": "0010527", "fin_prdt_cd": "240012", "note": "비대면 상품은 따로 있음"},
+  {"bank": "BNK저축은행", "product": "삼삼한정기예금", "type": "예금", "status": "비슷함", "fin_co_no": "0013002", "fin_prdt_cd": "BNK1003", "note": "공시 이름은 뒤에 '(회전정기예금)(1년단위 변동금리)'가 붙음"},
+  {"bank": "카카오뱅크", "product": "AI 목표적금", "type": "적금", "status": "비슷함", "fin_co_no": "0015130", "fin_prdt_cd": "10-01-30-355-0009", "note": "공시 이름은 앞에 은행 이름이 붙음"},
+  {"bank": "카카오뱅크", "product": "자유적금", "type": "적금", "status": "비슷함", "fin_co_no": "0015130", "fin_prdt_cd": "10-01-30-355-0002", "note": "공시 이름은 앞에 은행 이름이 붙음"},
+  {"bank": "예가람저축은행", "product": "핑크스파이더스 V6 적금", "type": "적금", "status": "같음", "fin_co_no": "0011551", "fin_prdt_cd": "310024", "note": ""},
+  {"bank": "청주저축은행", "product": "단비 정기적금", "type": "적금", "status": "같음", "fin_co_no": "0010489", "fin_prdt_cd": "310012", "note": ""},
+  {"bank": "경남은행", "product": "오면우대! 하면우대! 적금", "type": "적금", "status": "비슷함", "fin_co_no": "0010024", "fin_prdt_cd": "21001292", "note": "공시 이름은 '적금'이 아니라 '정기적금'"},
+  {"bank": "우리은행", "product": "우리 사장님 성장 적금", "type": "적금", "status": "없음", "fin_co_no": null, "fin_prdt_cd": null, "note": "2026-12-27 확인"},
+  {"bank": "하나은행", "product": "급여하나 월복리 적금", "type": "적금", "status": "없음", "fin_co_no": null, "fin_prdt_cd": null, "note": "2026-12-27 확인. '주거래하나 월복리적금'은 있으나 이름이 달라 잇지 않음"},
+  {"bank": "전북은행", "product": "JB 슈퍼씨드 적금", "type": "적금", "status": "없음", "fin_co_no": null, "fin_prdt_cd": null, "note": "2026-12-27 확인"},
+  {"bank": "KB국민은행", "product": "KB카드쓰담적금", "type": "적금", "status": "없음", "fin_co_no": null, "fin_prdt_cd": null, "note": "2026-12-27 확인"}
 ]

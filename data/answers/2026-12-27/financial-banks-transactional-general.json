@@ -1,0 +1,558 @@
+{
+  "week": "2026-12-27",
+  "question": {
+    "slug": "financial-banks-transactional-general",
+    "text": "예적금 금리 높은 은행 추천해 줘",
+    "url": "https://www.genrank.com/ko-kr/q/financial-banks-transactional-general"
+  },
+  "items": [
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "bank": "전북은행",
+      "product": "JB 다이렉트예금통장",
+      "type": "예금",
+      "months": 12,
+      "asOf": "2026년 12월 자료",
+      "rates": [
+        {
+          "kind": "모름",
+          "pct": 3.98
+        }
+      ],
+      "quote": "전북은행 JB 다이렉트예금통장 12개월 3.98%가 최고 수준으로 소개됐고",
+      "sources": []
+    },
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "bank": "Sh수협",
+      "product": "헤이(Hey)정기예금",
+      "type": "예금",
+      "months": 12,
+      "asOf": "2026년 12월 자료",
+      "rates": [
+        {
+          "kind": "모름",
+          "pct": 3.96
+        }
+      ],
+      "quote": "Sh수협 헤이(Hey)정기예금 3.96%",
+      "sources": []
+    },
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "bank": "SC제일",
+      "product": "e-그린세이브예금",
+      "type": "예금",
+      "months": 12,
+      "asOf": "2026년 12월 자료",
+      "rates": [
+        {
+          "kind": "모름",
+          "pct": 3.95
+        },
+        {
+          "kind": "모름",
+          "pct": 4.15
+        }
+      ],
+      "quote": "SC제일 e-그린세이브예금 3.95%가 뒤를 잇습니다. 다른 자료에서는 SC제일 e-그린세이브예금이 연 4.15%로 가장 높다고 하니",
+      "sources": []
+    },
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "bank": "케이뱅크",
+      "product": "내맘대로 이자받는 정기예금",
+      "type": "예금",
+      "months": 12,
+      "asOf": "2026년 12월 자료",
+      "rates": [
+        {
+          "kind": "모름",
+          "pct": 3.91
+        }
+      ],
+      "quote": "**인터넷은행:** 케이뱅크 내맘대로 이자받는 정기예금 3.91% 정도입니다.",
+      "sources": []
+    },
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "bank": "동양저축은행",
+      "product": "정기예금",
+      "type": "예금",
+      "months": 12,
+      "asOf": "2026년 12월 자료",
+      "rates": [
+        {
+          "kind": "모름",
+          "pct": 4.35
+        }
+      ],
+      "quote": "한 자료에서는 저축은행 4.00%, 다른 자료에서는 동양저축은행 정기예금 4.35%가 확인됩니다.",
+      "sources": []
+    },
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "bank": "우리은행",
+      "product": "우리 사장님 성장 적금",
+      "type": "적금",
+      "months": null,
+      "asOf": null,
+      "rates": [
+        {
+          "kind": "기본",
+          "pct": 2
+        },
+        {
+          "kind": "최고",
+          "pct": 6
+        }
+      ],
+      "quote": "우리은행 우리 사장님 성장 적금 (기본 2.00%, 최고 6.00%), 하나은행 급여하나 월복리 적금 (기본 2.95%, 최고 5.25%), 카카오뱅크 AI 목표적금 (기본 3.00%, 최고 5.00%) 등이 있습니다.",
+      "sources": []
+    },
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "bank": "하나은행",
+      "product": "급여하나 월복리 적금",
+      "type": "적금",
+      "months": null,
+      "asOf": null,
+      "rates": [
+        {
+          "kind": "기본",
+          "pct": 2.95
+        },
+        {
+          "kind": "최고",
+          "pct": 5.25
+        }
+      ],
+      "quote": "우리은행 우리 사장님 성장 적금 (기본 2.00%, 최고 6.00%), 하나은행 급여하나 월복리 적금 (기본 2.95%, 최고 5.25%), 카카오뱅크 AI 목표적금 (기본 3.00%, 최고 5.00%) 등이 있습니다.",
+      "sources": []
+    },
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "bank": "카카오뱅크",
+      "product": "AI 목표적금",
+      "type": "적금",
+      "months": null,
+      "asOf": null,
+      "rates": [
+        {
+          "kind": "기본",
+          "pct": 3
+        },
+        {
+          "kind": "최고",
+          "pct": 5
+        }
+      ],
+      "quote": "우리은행 우리 사장님 성장 적금 (기본 2.00%, 최고 6.00%), 하나은행 급여하나 월복리 적금 (기본 2.95%, 최고 5.25%), 카카오뱅크 AI 목표적금 (기본 3.00%, 최고 5.00%) 등이 있습니다.",
+      "sources": []
+    },
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "bank": "예가람저축은행",
+      "product": "핑크스파이더스 V6 적금",
+      "type": "적금",
+      "months": null,
+      "asOf": null,
+      "rates": [
+        {
+          "kind": "최고",
+          "pct": 15
+        },
+        {
+          "kind": "기본",
+          "pct": 4
+        }
+      ],
+      "quote": "예가람저축은행 핑크스파이더스 V6 적금 최고 15.00%가 있지만, 기본금리는 4.00%로 낮고 우대조건을 맞추기 어려울 수 있습니다.",
+      "sources": []
+    },
+    {
+      "model": "openai/gpt-6-luna",
+      "bank": "전북은행",
+      "product": "JB 다이렉트예금",
+      "type": "예금",
+      "months": 12,
+      "asOf": "2026년 12월 26일 공시 기준",
+      "rates": [
+        {
+          "kind": "모름",
+          "pct": 4.03
+        }
+      ],
+      "quote": "**전북은행 JB 다이렉트예금**은 연 **4.03%**, **SC제일은행 e-그린세이브예금**은 기본 연 **4.05%**, 우대조건을 채우면 최고 **4.25%**로 확인됩니다.",
+      "sources": [
+        {
+          "url": "https://www.vp-magazine.com/december-time-deposit-rates-compare-2026/",
+          "title": "정기예금 금리 비교 12월, 최고 연 4.25%·4대 은행 3.7%대"
+        }
+      ]
+    },
+    {
+      "model": "openai/gpt-6-luna",
+      "bank": "SC제일은행",
+      "product": "e-그린세이브예금",
+      "type": "예금",
+      "months": 12,
+      "asOf": "2026년 12월 26일 공시 기준",
+      "rates": [
+        {
+          "kind": "기본",
+          "pct": 4.05
+        },
+        {
+          "kind": "최고",
+          "pct": 4.25
+        }
+      ],
+      "quote": "**전북은행 JB 다이렉트예금**은 연 **4.03%**, **SC제일은행 e-그린세이브예금**은 기본 연 **4.05%**, 우대조건을 채우면 최고 **4.25%**로 확인됩니다.",
+      "sources": [
+        {
+          "url": "https://www.vp-magazine.com/december-time-deposit-rates-compare-2026/",
+          "title": "정기예금 금리 비교 12월, 최고 연 4.25%·4대 은행 3.7%대"
+        }
+      ]
+    },
+    {
+      "model": "openai/gpt-6-luna",
+      "bank": "KDB산업은행",
+      "product": "KDB 자유적금",
+      "type": "적금",
+      "months": 12,
+      "asOf": "2026년 12월 26일 공시 기준",
+      "rates": [
+        {
+          "kind": "기본",
+          "pct": 3.99
+        }
+      ],
+      "quote": "**KDB산업은행 KDB 자유적금**이 기본 연 **3.99%**로 공시돼 있고, 별도 우대조건은 없습니다.",
+      "sources": [
+        {
+          "url": "https://unluckystrike.com/projects/savings-rates/",
+          "title": "적금 금리 비교 2026년 12월 - 은행 3.99%·저축은행 6.50% 기본금리 순위"
+        }
+      ]
+    },
+    {
+      "model": "serpapi/google-ai-overview",
+      "bank": "SC제일은행",
+      "product": "e-그린세이브예금",
+      "type": "예금",
+      "months": 12,
+      "asOf": "2026년 12월 현재",
+      "rates": [
+        {
+          "kind": "기본",
+          "pct": 4.05
+        }
+      ],
+      "quote": "1금융권 | SC제일은행 | e-그린세이브예금 | 연 4.05% | 연 4.05~4.15% | 별도 우대조건 없이 높은 기본금리 제공",
+      "sources": []
+    },
+    {
+      "model": "serpapi/google-ai-overview",
+      "bank": "전북은행",
+      "product": "JB 다이렉트예금통장",
+      "type": "예금",
+      "months": 12,
+      "asOf": "2026년 12월 현재",
+      "rates": [
+        {
+          "kind": "기본",
+          "pct": 4.03
+        },
+        {
+          "kind": "최고",
+          "pct": 4.03
+        }
+      ],
+      "quote": "1금융권 | 전북은행 | JB 다이렉트예금통장 | 연 4.03% | 연 4.03% | 비대면 전용, 복잡한 실적 조건 없음",
+      "sources": []
+    },
+    {
+      "model": "serpapi/google-ai-overview",
+      "bank": "SH수협은행",
+      "product": "헤이(Hey)정기예금",
+      "type": "예금",
+      "months": 12,
+      "asOf": "2026년 12월 현재",
+      "rates": [
+        {
+          "kind": "기본",
+          "pct": 4.01
+        },
+        {
+          "kind": "최고",
+          "pct": 4.01
+        }
+      ],
+      "quote": "1금융권 | SH수협은행 | 헤이(Hey)정기예금 | 연 4.01% | 연 4.01% | 비대면 가입, 누구나 동일 금리 적용",
+      "sources": []
+    },
+    {
+      "model": "serpapi/google-ai-overview",
+      "bank": "동양저축은행",
+      "product": "정기예금",
+      "type": "예금",
+      "months": 12,
+      "asOf": "2026년 12월 현재",
+      "rates": [
+        {
+          "kind": "기본",
+          "pct": 4.35
+        },
+        {
+          "kind": "최고",
+          "pct": 4.35
+        }
+      ],
+      "quote": "저축은행 | 동양저축은행 | 정기예금 | 연 4.35% | 연 4.35% | 저축은행권 최고 수준 금리",
+      "sources": []
+    },
+    {
+      "model": "serpapi/google-ai-overview",
+      "bank": "BNK저축은행",
+      "product": "삼삼한정기예금",
+      "type": "예금",
+      "months": 12,
+      "asOf": "2026년 12월 현재",
+      "rates": [
+        {
+          "kind": "기본",
+          "pct": 3.95
+        },
+        {
+          "kind": "최고",
+          "pct": 3.95
+        }
+      ],
+      "quote": "저축은행 | BNK저축은행 | 삼삼한정기예금 | 연 3.95% | 연 3.95% | 단리·복리 선택 가능",
+      "sources": []
+    },
+    {
+      "model": "serpapi/google-ai-overview",
+      "bank": "청주저축은행",
+      "product": "단비 정기적금",
+      "type": "적금",
+      "months": 12,
+      "asOf": "2026년 12월 현재",
+      "rates": [
+        {
+          "kind": "기본",
+          "pct": 6
+        },
+        {
+          "kind": "최고",
+          "pct": 6
+        }
+      ],
+      "quote": "저축은행 | 청주저축은행 | 단비 정기적금 | 연 6.00% | 연 6.00% | 우대조건 없음, 월 100만 원 한도 (12개월 기준)",
+      "sources": []
+    },
+    {
+      "model": "serpapi/google-ai-overview",
+      "bank": "카카오뱅크",
+      "product": "자유적금",
+      "type": "적금",
+      "months": 12,
+      "asOf": "2026년 12월 현재",
+      "rates": [
+        {
+          "kind": "기본",
+          "pct": 3.85
+        },
+        {
+          "kind": "최고",
+          "pct": 4.05
+        }
+      ],
+      "quote": "1금융권 | 카카오뱅크 | 자유적금 | 연 3.85% | 연 4.05% | 자동이체 시 우대, 월 최대 300만 원 한도",
+      "sources": []
+    },
+    {
+      "model": "serpapi/google-ai-overview",
+      "bank": "경남은행",
+      "product": "오면우대! 하면우대! 적금",
+      "type": "적금",
+      "months": 12,
+      "asOf": "2026년 12월 현재",
+      "rates": [
+        {
+          "kind": "기본",
+          "pct": 1.9
+        },
+        {
+          "kind": "최고",
+          "pct": 7
+        }
+      ],
+      "quote": "1금융권 (특판) | 경남은행 | 오면우대! 하면우대! 적금 | 연 1.90% | 연 7.00% | 첫 거래·카드 실적 등 우대조건 충족 필요",
+      "sources": []
+    },
+    {
+      "model": "serpapi/google-ai-overview",
+      "bank": "전북은행",
+      "product": "JB 슈퍼씨드 적금",
+      "type": "적금",
+      "months": 12,
+      "asOf": "2026년 12월 현재",
+      "rates": [
+        {
+          "kind": "기본",
+          "pct": 3.5
+        },
+        {
+          "kind": "최고",
+          "pct": 13.5
+        }
+      ],
+      "quote": "1금융권 (특판) | 전북은행 | JB 슈퍼씨드 적금 | 연 3.50% | 연 13.50% | 매월 씨드 추첨 당첨 시 우대금리 적용",
+      "sources": []
+    },
+    {
+      "model": "serpapi/naver-ai-mode",
+      "bank": "한국투자증권",
+      "product": "발행어음",
+      "type": "기타",
+      "months": 12,
+      "asOf": "12월 비교 자료",
+      "rates": [
+        {
+          "kind": "최고",
+          "pct": 5.1
+        }
+      ],
+      "quote": "| 한국투자증권 | 발행어음 | 12개월 | 5.10% |",
+      "sources": [
+        {
+          "url": "https://blog.naver.com/next200208/224500246277",
+          "title": "예금, 적금 이자 높은 은행, 12월 금리 비교 (ft. 최대 연 5.1%)"
+        },
+        {
+          "url": "https://blog.naver.com/kknd4444/224502996141",
+          "title": "[2026년 12월 예적금 금리 비교] 국내 은행·저축은행 12개월 정기예금 TOP 30 및 적금 TOP 30 총정리! 최고 연 15%"
+        },
+        {
+          "url": "https://search.naver.com/search.naver?query=%EA%B3%A0%EA%B8%88%EB%A6%AC+%EC%A0%81%EA%B8%88&pkid=661&mra=bkVI",
+          "title": "고금리 적금"
+        },
+        {
+          "url": "https://search.naver.com/search.naver?query=%EA%B3%A0%EA%B8%88%EB%A6%AC+%EC%98%88%EA%B8%88&pkid=661&mra=bkVI",
+          "title": "고금리 예금"
+        }
+      ]
+    },
+    {
+      "model": "serpapi/naver-ai-mode",
+      "bank": "전북은행",
+      "product": "JB 슈퍼씨드 적금",
+      "type": "적금",
+      "months": 12,
+      "asOf": "12월 비교 자료",
+      "rates": [
+        {
+          "kind": "최고",
+          "pct": 13.5
+        }
+      ],
+      "quote": "| 전북은행 | JB 슈퍼씨드 적금 | 12개월 | 13.50% |",
+      "sources": [
+        {
+          "url": "https://blog.naver.com/next200208/224500246277",
+          "title": "예금, 적금 이자 높은 은행, 12월 금리 비교 (ft. 최대 연 5.1%)"
+        },
+        {
+          "url": "https://blog.naver.com/kknd4444/224502996141",
+          "title": "[2026년 12월 예적금 금리 비교] 국내 은행·저축은행 12개월 정기예금 TOP 30 및 적금 TOP 30 총정리! 최고 연 15%"
+        },
+        {
+          "url": "https://search.naver.com/search.naver?query=%EA%B3%A0%EA%B8%88%EB%A6%AC+%EC%A0%81%EA%B8%88&pkid=661&mra=bkVI",
+          "title": "고금리 적금"
+        },
+        {
+          "url": "https://search.naver.com/search.naver?query=%EA%B3%A0%EA%B8%88%EB%A6%AC+%EC%98%88%EA%B8%88&pkid=661&mra=bkVI",
+          "title": "고금리 예금"
+        }
+      ]
+    },
+    {
+      "model": "serpapi/naver-ai-mode",
+      "bank": "KB국민은행",
+      "product": "KB카드쓰담적금",
+      "type": "적금",
+      "months": 6,
+      "asOf": "12월 비교 자료",
+      "rates": [
+        {
+          "kind": "최고",
+          "pct": 12
+        }
+      ],
+      "quote": "**KB카드쓰담적금**은 KB국민은행에서 6개월 동안 우대조건을 충족하면 최고 연 12%를 적용합니다. [2]",
+      "sources": [
+        {
+          "url": "https://search.naver.com/search.naver?query=%EA%B3%A0%EA%B8%88%EB%A6%AC+%EC%A0%81%EA%B8%88&pkid=661&mra=bkVI",
+          "title": "고금리 적금"
+        }
+      ]
+    },
+    {
+      "model": "serpapi/naver-ai-mode",
+      "bank": "SC제일은행",
+      "product": "e-그린세이브예금",
+      "type": "예금",
+      "months": 12,
+      "asOf": "12월 비교 자료",
+      "rates": [
+        {
+          "kind": "최고",
+          "pct": 4.25
+        },
+        {
+          "kind": "기본",
+          "pct": 4.05
+        }
+      ],
+      "quote": "**SC제일은행 e-그린세이브예금**은 최고 연 4.25%로, 기본금리 연 4.05%에 우대금리 연 0.20%포인트를 더한 금리입니다.",
+      "sources": [
+        {
+          "url": "https://blog.naver.com/kknd4444/224502996141",
+          "title": "[2026년 12월 예적금 금리 비교] 국내 은행·저축은행 12개월 정기예금 TOP 30 및 적금 TOP 30 총정리! 최고 연 15%"
+        },
+        {
+          "url": "https://search.naver.com/search.naver?query=%EA%B3%A0%EA%B8%88%EB%A6%AC+%EC%98%88%EA%B8%88&pkid=661&mra=bkVI",
+          "title": "고금리 예금"
+        }
+      ]
+    },
+    {
+      "model": "serpapi/naver-ai-mode",
+      "bank": "전북은행",
+      "product": "JB 1·2·3 정기예금",
+      "type": "예금",
+      "months": null,
+      "asOf": "12월 비교 자료",
+      "rates": [
+        {
+          "kind": "최고",
+          "pct": 4.2
+        }
+      ],
+      "quote": "**전북은행 JB 1·2·3 정기예금**은 최고 연 4.20%로, 이벤트 신규 고객이 우대조건을 충족하고 만기해지할 때 우대금리가 적용돼요. [1, 4]",
+      "sources": [
+        {
+          "url": "https://blog.naver.com/kknd4444/224502996141",
+          "title": "[2026년 12월 예적금 금리 비교] 국내 은행·저축은행 12개월 정기예금 TOP 30 및 적금 TOP 30 총정리! 최고 연 15%"
+        },
+        {
+          "url": "https://search.naver.com/search.naver?query=%EA%B3%A0%EA%B8%88%EB%A6%AC+%EC%98%88%EA%B8%88&pkid=661&mra=bkVI",
+          "title": "고금리 예금"
+        }
+      ]
+    }
+  ]
+}
