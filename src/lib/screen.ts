@@ -12,6 +12,14 @@ export function amountText(n: number): string {
   return `${[eok && `${eok.toLocaleString('ko-KR')}억`, man && `${man.toLocaleString('ko-KR')}만`].filter(Boolean).join(' ')} 원`;
 }
 
+/** "2027-01-03" → "1월 3일" */
+export const shortDate = (iso: string) => `${Number(iso.slice(5, 7))}월 ${Number(iso.slice(8, 10))}일`;
+/** "202701" → "2027년 1월" */
+export const monthText = (yyyymm: string) => `${yyyymm.slice(0, 4)}년 ${Number(yyyymm.slice(4))}월`;
+
+/** 받침 없는 한글로 끝나는지 */
+const endsWithVowel = (s: string) => /[가-힣]$/.test(s) && (s.charCodeAt(s.length - 1) - 0xac00) % 28 === 0;
+
 /** "왜 다른가요?"에 쓰는 설명. 확인하지 못한 이유는 단정하지 않는다. */
 export function explain(j: Extract<Judgement, { ai: unknown }>, asOf: string | null): string {
   const { base, max } = j.option;
@@ -23,7 +31,7 @@ export function explain(j: Extract<Judgement, { ai: unknown }>, asOf: string | n
   }
   const now = max! > base! ? `지금 공시는 기본 ${pct(base!)}, 최고 ${pct(max!)}예요.` : `지금 공시는 ${pct(base!)}예요.`;
   return asOf
-    ? `AI 답에는 "${asOf}"이라고 적혀 있어요. ${now} 그 뒤에 금리가 바뀌었을 수도 있어요.`.replace(/(자료)"이라고/, '$1"라고')
+    ? `AI 답에는 "${asOf}"${endsWithVowel(asOf) ? '라고' : '이라고'} 적혀 있어요. ${now} 그 뒤에 금리가 바뀌었을 수도 있어요.`
     : `${now} AI 답에 자료 날짜가 없어서 왜 다른지는 확인하지 못했어요.`;
 }
 

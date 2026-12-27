@@ -3,6 +3,7 @@ import { defineConfig, envField } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://grate-one.vercel.app',
   env: {
     schema: {
       // 빌드할 때만 쓴다. 없으면 빌드가 멈춰서 공시 없는 화면이 배포되지 않는다

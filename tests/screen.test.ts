@@ -16,6 +16,12 @@ describe('explain', () => {
     const text = explain(judged('공시와 다름', 1.32, option(1.11), '최고'), '1월 3일 기준');
     expect(text).toBe('AI 답에는 "1월 3일 기준"이라고 적혀 있어요. 지금 공시는 1.11%예요. 그 뒤에 금리가 바뀌었을 수도 있어요.');
   });
+  it('날짜의 끝 글자에 맞춰 "이라고"와 "라고"를 고른다', () => {
+    const said = (asOf: string) => explain(judged('공시와 다름', 1.32, option(1.11), '최고'), asOf);
+    expect(said('1월 자료')).toContain('"1월 자료"라고 적혀');
+    expect(said('1월 현재')).toContain('"1월 현재"라고 적혀');
+    expect(said('1월 3일')).toContain('"1월 3일"이라고 적혀');
+  });
   it('날짜가 없으면 확인하지 못했다고 말한다', () => {
     expect(explain(judged('공시와 다름', 1.32, option(1.11), '최고'), null)).toBe(
       '지금 공시는 1.11%예요. AI 답에 자료 날짜가 없어서 왜 다른지는 확인하지 못했어요.',

@@ -1,0 +1,62 @@
+---
+// AI가 한 상품의 금리를 주마다 몇 %로 말해 왔는지 보여 준다
+import { aiOf } from '../lib/address.ts';
+import type { Option } from '../lib/finlife.ts';
+import type { History } from '../lib/history.ts';
+import { pct, shortDate } from '../lib/screen.ts';
+
+type Props = {
+  history: History;
+  /** 지금 공시. 공시에 없는 상품이면 비운다 */
+  option?: Option;
+  totalWeeks: number;
+};
+const { history, option, totalWeeks } = Astro.props;
+// 점 그림의 가로 위치. 양 끝 점이 잘리지 않게 조금 안쪽에 둔다
+const said = [...history.weeks.flatMap((w) => [w.low, w.high]), ...(option ? [option.max!] : [])];
+const [low, high] = [Math.min(...said), Math.max(...said)];
+const at = (rate: number) => `${high === low ? 50 : 6 + (88 * (rate - low)) / (high - low)}%`;
+---
+
+<section class="history">
+  <h3>AI는 이 상품을 이렇게 말해 왔어요</h3>
+  <p>
+    {history.weeks.length === totalWeeks ? `${totalWeeks}주 내내` : `${history.weeks.length}주에 걸쳐`} AI 답 {history.answers}개에 나왔어요.
+    {history.undated > 0 && ` 그중 ${history.undated}개에는 언제 자료인지 적혀 있지 않았어요.`}
+  </p>
+  <ol class="strip">
+    {history.weeks.map((w) => (
+      <li>
+        <span class="week">{shortDate(w.week)}</span>
+        <span class="track" aria-hidden="true">
+          {option && <i class="now" style={`left:${at(option.max!)}`} />}
+          {w.points.map((p) => (
+            <i
+              class:list={['dot', !p.isMax && 'open']}
+              style={`left:${at(p.pct)};--size:${6 + 3 * Math.min(p.count, 3)}px`}
+              title={`${pct(p.pct)} · 답 ${p.count}개`}
+            />
+          ))}
+        </span>
+        <span class="said">{w.low === w.high ? pct(w.high) : `${w.low.toFixed(2)}~${pct(w.high)}`}</span>
+      </li>
+    ))}
+  </ol>
+  <ul class="legend">
+    <li><i class="dot" />최고금리</li>
+    <li><i class="dot open" />기본금리거나 종류를 안 밝힘</li>
+    {option && <li><i class="now" />지금 공시{option.base === option.max ? '' : ' 최고금리'} {pct(option.max!)}</li>}
+  </ul>
+  <p class="note">점이 클수록 같은 금리를 말한 답이 많아요. 지난 주의 공시는 저장하지 않아서, 그때 답이 공시와 같았는지는 알 수 없어요.</p>
+  <details>
+    <summary>답 {history.answers}개 모두 보기</summary>
+    <ul>
+      {history.rows.map((r) => (
+        <li>
+          {shortDate(r.week)} {aiOf(r.model).name}: {r.rates.map((x) => (x.kind === '모름' ? pct(x.pct) : `${x.kind} ${pct(x.pct)}`)).join(', ')}{' '}
+          <span class="note">{r.asOf ? `"${r.asOf}"` : '자료 날짜 안 적힘'}</span>
+        </li>
+      ))}
+    </ul>
+  </details>
+</section>
