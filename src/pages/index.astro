@@ -3,7 +3,7 @@ import { afterTaxInterestDeposit } from '../lib/calc.ts';
 import type { Judgement } from '../lib/judge.ts';
 import { CHIPS } from '../lib/conditions.ts';
 import { offerRows } from '../lib/offers.ts';
-import { explain, pct, readable, won } from '../lib/screen.ts';
+import { amountText, explain, pct, readable, won } from '../lib/screen.ts';
 import { loadWeek, offerId } from '../lib/week.ts';
 
 const { week, question, judged, products, offers, historyOf, totalWeeks, checkedAt } = await loadWeek();
@@ -41,7 +41,7 @@ const compared = judged
       gap(b.j) - gap(a.j),
   )
   .map((c, id) => ({ ...c, id: `r${id}` }));
-const groups = ORDER.map((verdict) => ({ verdict, rows: compared.filter((c) => c.j.verdict === verdict) }));
+const groups = ORDER.map((verdict) => ({ verdict, rows: compared.filter((c) => c.j.verdict === verdict) })).filter(({ rows }) => rows.length);
 
 const NOT_COMPARED = [
   ['공시에서 못 찾음', '금감원 목록에 없는 상품이에요. 없는 상품이라는 뜻은 아니에요.'],
@@ -102,7 +102,7 @@ const firstRows = offerRows(firstOffers.find((o) => o.id === offerId(first.j.pro
           <span>넣을 금액</span>
           <span class="money"><input id="amount" inputmode="numeric" autocomplete="off" value="1,000" aria-describedby="amount-error" />만 원</span>
         </label>
-        <p id="amount-error" class="error" role="alert" hidden>1만 원부터 100억 원까지 숫자로 적어 주세요.</p>
+        <p id="amount-error" class="error" role="alert" hidden>1만 원부터 100억 원까지 숫자로 적어 주세요. 지금 보이는 이자는 <span id="amount-used">{amountText(PRINCIPAL)}</span>으로 계산한 값이에요.</p>
       </form>
 
       {
@@ -180,7 +180,7 @@ const firstRows = offerRows(firstOffers.find((o) => o.id === offerId(first.j.pro
                 <p>{keep(explain(j, item.asOf))}</p>
                 {deposit && !same && (
                   <p class="gap">
-                    <span data-out="principal">1,000만 원</span>을 {months}개월 넣{needsAll ? '고 우대조건을 모두 채우' : '으'}면 <strong data-out="gap">{won(Math.abs(aiWon - officialWon))}</strong>{' '}
+                    <span data-out="principal">{amountText(principal)}</span>을 {months}개월 넣{needsAll ? '고 우대조건을 모두 채우' : '으'}면 <strong data-out="gap">{won(Math.abs(aiWon - officialWon))}</strong>{' '}
                     {officialWon < aiWon ? '적게' : '많이'} 받아요.
                   </p>
                 )}
@@ -320,6 +320,7 @@ const firstRows = offerRows(firstOffers.find((o) => o.id === offerId(first.j.pro
         {
           NOT_COMPARED.map(([verdict, meaning]) => {
             const rows = judged.filter((x) => x.judgement.verdict === verdict);
+            if (!rows.length) return null;
             return (
               <details>
                 <summary>
@@ -355,6 +356,7 @@ const firstRows = offerRows(firstOffers.find((o) => o.id === offerId(first.j.pro
       import { afterTaxInterestDeposit } from '../lib/calc.ts';
       import type { Chip } from '../lib/conditions.ts';
       import { offerRows, type Offer } from '../lib/offers.ts';
+      import { amountText, won } from '../lib/screen.ts';
 
       const select = document.querySelector<HTMLSelectElement>('#product')!;
       const amount = document.querySelector<HTMLInputElement>('#amount')!;
@@ -364,7 +366,6 @@ const firstRows = offerRows(firstOffers.find((o) => o.id === offerId(first.j.pro
       const list = document.querySelector<HTMLElement>('#offers')!;
       const chipBoxes = [...document.querySelectorAll<HTMLInputElement>('[name="chip"]')];
       const offers: Record<string, Offer[]> = JSON.parse(document.querySelector('#offer-data')!.textContent!);
-      const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
       let principal = 10_000_000;
 
       function show(id: string) {
@@ -418,6 +419,7 @@ const firstRows = offerRows(firstOffers.find((o) => o.id === offerId(first.j.pro
         amount.setAttribute('aria-invalid', String(!ok));
         if (!ok) return;
         principal = man * 10_000;
+        document.querySelector('#amount-used')!.textContent = amountText(principal);
         for (const a of articles) {
           if (a.dataset.deposit === undefined) continue;
           const months = Number(a.dataset.months);
@@ -431,7 +433,7 @@ const firstRows = offerRows(firstOffers.find((o) => o.id === offerId(first.j.pro
           set('ai', won(mine(a.dataset.ai)));
           set('official', won(mine(a.dataset.official)));
           set('gap', won(Math.abs(mine(a.dataset.ai) - mine(a.dataset.official))));
-          set('principal', `${(capped / 10_000).toLocaleString('ko-KR')}만 원`);
+          set('principal', amountText(capped));
         }
         compare();
       }
