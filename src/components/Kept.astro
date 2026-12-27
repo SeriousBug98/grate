@@ -23,7 +23,7 @@ const all: Record<string, KeptProduct> = Object.fromEntries(
 <section class="kept" id="kept" hidden>
   <h2>담아 둔 상품</h2>
   <ul></ul>
-  <p class="note">AI 답은 <a href={question.url}>GenRank 질문</a>에서 모았어요. 공시 기준 {monthText(products[0].month)}. 가입 권유가 아니에요. 담은 상품과 금액은 이 브라우저에만 남아요.</p>
+  <p class="note">공시 기준 {monthText(products[0].month)}, 가입 권유가 아니에요. 담은 상품은 이 브라우저에만 남아요. <a href={question.url}>GenRank 질문 보기</a></p>
   <template><li><p><a></a> <button type="button" class="plain">빼기</button></p></li></template>
 </section>
 <script type="application/json" id="kept-data" set:html={JSON.stringify(all).replace(/</g, '\\u003c')} />

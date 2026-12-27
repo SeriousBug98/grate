@@ -52,6 +52,7 @@ export function setUpKept(): (path: string, amount: number) => void {
         });
         for (const text of keptLines(k, products[k.path], week)) {
           const p = document.createElement('p');
+          p.className = 'line';
           p.textContent = text;
           li.append(p);
         }
