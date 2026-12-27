@@ -17,6 +17,7 @@ export function setUpMorning(onClose: (why: boolean) => void): (view: Morning & 
   const dialog = document.querySelector<HTMLDialogElement>('#morning')!;
   const slips = dialog.querySelector<HTMLElement>('#slips')!;
   const button = dialog.querySelector<HTMLButtonElement>('#morning-why')!;
+  const source = dialog.querySelector<HTMLTemplateElement>('#slip-source')!;
   let timers: number[] = [];
   let why = false;
 
@@ -57,7 +58,15 @@ export function setUpMorning(onClose: (why: boolean) => void): (view: Morning & 
     const arrivals = [
       ...items.map((s, n) => () =>
         slips.append(
-          element('div', 'slip', element('b', '', s.label), element('strong', n ? 'other' : '', won(s.interest)), element('span', '', `세후 이자 · 연 ${pct(s.rate)}`)),
+          element(
+            'div',
+            'slip',
+            element('b', '', s.label),
+            element('strong', n ? 'other' : '', won(s.interest)),
+            element('span', '', `세후 이자 · 연 ${pct(s.rate)}`),
+            // 첫 장은 언제나 AI가 말한 금리다
+            ...(n ? [] : [source.content.cloneNode(true)]),
+          ),
         ),
       ),
       () => {

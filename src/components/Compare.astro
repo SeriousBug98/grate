@@ -293,7 +293,7 @@ const firstTravels = !absent && shown[0].item.type === '예금';
     officialMonth={officialMonth}
   />
 </section>
-{!absent && <Morning officialMonth={officialMonth} />}
+{!absent && <Morning officialMonth={officialMonth} week={week} questionUrl={question.url} />}
 <script type="application/json" id="offer-data" set:html={JSON.stringify(offers).replace(/</g, '\\u003c')} />
 
 <script>

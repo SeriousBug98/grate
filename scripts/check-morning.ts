@@ -43,6 +43,8 @@ try {
     `[document.querySelector('#morning-put')?.textContent ?? '', document.querySelector('main > article:not([hidden]) h2').textContent.replace(/\\s+/g, ' ').trim()]`,
   );
   expect(put === `${name} · 1,000만 원`, `어느 상품에 얼마를 넣었는지 보여야 함: "${put}"`);
+  const source = await page.run<string>(`(() => { const a = document.querySelector('#morning .slip a'); return a ? a.textContent + ' ' + a.href : ''; })()`);
+  expect(/월 \d+일 주 답 · GenRank 질문 보기 https:\/\/www\.genrank\.com\//.test(source), `AI가 말한 금리 옆에 답을 모은 주와 GenRank 링크가 있어야 함: "${source}"`);
   await page.run('history.back()');
   await wait(400);
   s = await state();
