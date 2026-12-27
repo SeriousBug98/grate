@@ -1,0 +1,27 @@
+# 공시 데이터는 저장하지 않고 빌드할 때 받으므로, 매일 다시 빌드해야 "지금 공시"가 맞는다.
+# 실제 빌드는 Vercel이 한다. 여기서는 Vercel Deploy Hook만 부른다.
+name: 매일 다시 빌드
+
+on:
+  schedule:
+    - cron: '17 21 * * *' # UTC. 한국 시간 오전 6시 17분
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Vercel에 빌드 요청
+        env:
+          # 이 주소를 아는 사람은 누구나 빌드를 시킬 수 있어 비밀 값으로 둔다
+          DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::error::저장소 비밀 값 VERCEL_DEPLOY_HOOK이 없습니다"
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 30 --retry 3 --request POST --output /dev/null "$DEPLOY_HOOK"
+          echo "빌드를 요청했습니다. 결과는 Vercel에서 확인합니다"
