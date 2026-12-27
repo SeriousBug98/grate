@@ -36,14 +36,11 @@ function disagreement(rows: Said[]): Pick<History, 'compared' | 'split'> {
   return { compared, split };
 }
 
-/** 두 주 이상 나온 상품만 돌려준다. */
-export function summarize(said: Said[]): History | null {
-  const rows = [...said].sort((a, b) => (a.week === b.week ? 0 : a.week < b.week ? -1 : 1));
-  const dates = [...new Set(rows.map((r) => r.week))];
-  if (dates.length < 2) return null;
-  const weeks = dates.map((week) => {
+/** 주마다 답에 나온 금리를 모은다. 답 하나에 금리가 여럿이면 가장 높은 것을 쓴다. */
+export function byWeek(said: Said[]): History['weeks'] {
+  return [...new Set(said.map((r) => r.week))].sort().map((week) => {
     const points: Point[] = [];
-    for (const { rates } of rows.filter((r) => r.week === week)) {
+    for (const { rates } of said.filter((r) => r.week === week)) {
       const top = Math.max(...rates.map((r) => r.pct));
       const isMax = rates.some((r) => r.kind === '최고' && r.pct === top);
       const same = points.find((p) => p.pct === top && p.isMax === isMax);
@@ -53,5 +50,12 @@ export function summarize(said: Said[]): History | null {
     points.sort((a, b) => a.pct - b.pct);
     return { week, low: points[0].pct, high: points.at(-1)!.pct, points };
   });
+}
+
+/** 두 주 이상 나온 상품만 돌려준다. */
+export function summarize(said: Said[]): History | null {
+  const rows = [...said].sort((a, b) => (a.week === b.week ? 0 : a.week < b.week ? -1 : 1));
+  const weeks = byWeek(rows);
+  if (weeks.length < 2) return null;
   return { weeks, answers: rows.length, undated: rows.filter((r) => !r.asOf).length, ...disagreement(rows), rows };
 }

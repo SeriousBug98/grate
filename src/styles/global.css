@@ -127,13 +127,45 @@ input {
 /* 스크립트가 켜졌을 때만 결과를 접어 둔다. 꺼져 있으면 모두 보인다 */
 .js:not(.seen) .fold,
 html:not(.js) .travel,
+html:not(.js) .keep,
 .seen #show-rates {
   display: none;
 }
 .travel {
   display: grid;
   gap: 0.25rem;
+}
+.keep {
   margin-bottom: 1.75rem;
+  text-align: center;
+}
+.kept {
+  margin: 1.25rem 0;
+  padding: 0.875rem;
+  background: var(--paper);
+}
+.kept h2 {
+  font-size: 1rem;
+}
+.kept li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+.kept li > p:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+.kept button {
+  flex: none;
+  padding-inline: 0.5rem;
+  font-size: 0.875rem;
+}
+.kept .note {
+  margin-top: 0.625rem;
 }
 button.plain {
   background: none;
@@ -331,8 +363,10 @@ dd {
   font-variant-numeric: tabular-nums;
 }
 .receipt > a {
-  margin-top: auto;
   font-size: 0.8125rem;
+}
+.receipt > dl + a {
+  margin-top: auto;
 }
 
 .why {

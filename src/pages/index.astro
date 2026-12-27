@@ -1,8 +1,10 @@
 ---
 import Compare from '../components/Compare.astro';
+import Kept from '../components/Kept.astro';
 import Mentions from '../components/Mentions.astro';
 import Page from '../components/Page.astro';
 import { aiOf } from '../lib/address.ts';
+import { bankPage } from '../lib/bank-page.ts';
 import mentions from '../../data/condition-mentions.json';
 import { tallyMentions, type Mention } from '../lib/mentions.ts';
 import { pct } from '../lib/screen.ts';
@@ -26,6 +28,7 @@ const NOT_COMPARED = [
   data={data}
 >
   <h1>만기 된 예금, AI가 말한 금리로 옮기기 전에 확인하세요</h1>
+  <Kept data={data} />
   <Compare data={data} shown={allRows} />
 
   <section class="tally">
@@ -45,6 +48,7 @@ const NOT_COMPARED = [
                 </a>
                 <span class="note">
                   {aiOf(item.model).name} {pct(j.ai.pct)} · 공시 {pct(j.official.pct)}
+                  {bankPage(item.bank) && <> · <a href={bankPage(item.bank)}>GenRank {item.bank}</a></>}
                 </span>
               </li>
             ))}
@@ -68,6 +72,7 @@ const NOT_COMPARED = [
                   {item.bank} {item.product ?? ''}
                   <span class="note">
                     {aiOf(item.model).name} {item.rates.map((r) => pct(r.pct)).join(', ')}
+                    {bankPage(item.bank) && <> · <a href={bankPage(item.bank)}>GenRank {item.bank}</a></>}
                   </span>
                 </li>
               ))}
