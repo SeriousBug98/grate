@@ -39,6 +39,10 @@ try {
   await wait(3500);
   s = await state();
   expect(s.open && s.slips > 0 && s.last !== '', `알림과 마지막 문장이 도착해야 함: ${JSON.stringify(s)}`);
+  const [put, name] = await page.run<string[]>(
+    `[document.querySelector('#morning-put')?.textContent ?? '', document.querySelector('main > article:not([hidden]) h2').textContent.replace(/\\s+/g, ' ').trim()]`,
+  );
+  expect(put === `${name} · 1,000만 원`, `어느 상품에 얼마를 넣었는지 보여야 함: "${put}"`);
   await page.run('history.back()');
   await wait(400);
   s = await state();

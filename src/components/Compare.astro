@@ -467,6 +467,7 @@ const firstTravels = !absent && shown[0].item.type === '예금';
     goMorning.addEventListener('click', () => {
       const { case: kind, ai, official, months, limit } = current().dataset;
       openMorning({
+        put: `${current().querySelector('h2')!.textContent!.replace(/\s+/g, ' ').trim()} · ${amountText(principal)}`,
         date: longDate(maturityDate(localDate(new Date()), Number(months))),
         ...morning({ kind: kind as Case, ai: Number(ai), official: Number(official), months: Number(months), limit: limit ? Number(limit) : null, principal }),
       });

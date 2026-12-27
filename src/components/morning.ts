@@ -13,7 +13,7 @@ function element(tag: string, className: string, ...children: (string | Node)[])
 }
 
 /** @param onClose 닫힌 뒤에 부른다. "왜 다른지 보기"로 닫았으면 true */
-export function setUpMorning(onClose: (why: boolean) => void): (view: Morning & { date: string }) => void {
+export function setUpMorning(onClose: (why: boolean) => void): (view: Morning & { date: string; put: string }) => void {
   const dialog = document.querySelector<HTMLDialogElement>('#morning')!;
   const slips = dialog.querySelector<HTMLElement>('#slips')!;
   const button = dialog.querySelector<HTMLButtonElement>('#morning-why')!;
@@ -49,8 +49,9 @@ export function setUpMorning(onClose: (why: boolean) => void): (view: Morning & 
     history.back();
   });
 
-  return ({ date, slips: items, last, note }) => {
+  return ({ date, put, slips: items, last, note }) => {
     dialog.querySelector('#morning-date')!.textContent = date;
+    dialog.querySelector('#morning-put')!.textContent = put;
     button.textContent = items.length > 1 ? '왜 다른지 보기' : '금리 자세히 보기';
     slips.replaceChildren();
     const arrivals = [

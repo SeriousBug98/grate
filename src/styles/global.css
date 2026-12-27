@@ -174,8 +174,9 @@ button:disabled {
   text-wrap: balance;
   outline: none;
 }
-.morning h2 + p {
+.morning .put {
   margin-top: 0.5rem;
+  font-weight: 600;
 }
 .slips > * {
   /* 1.625rem 위에서 내려오므로, 내려앉을 자리까지 보이게 한다 */
