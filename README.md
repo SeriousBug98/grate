@@ -14,6 +14,7 @@ https://grate-one.vercel.app
 
 - 사람들이 AI에게 "예적금 금리 높은 은행 추천해 줘"라고 물으면, AI는 은행 이름과 상품명, 금리를 답합니다.
 - 그 금리는 [GenRank.com](https://www.genrank.com)이 매주 AI 6곳에서 받은 답을 가져옵니다. 답에 나온 상품과 금리를 금융감독원 공시와 대조합니다.
+- 상품과 금액을 고르고 만기일 아침으로 가면, AI가 말한 금리와 지금 공시로 받을 세후 이자가 한 장씩 도착합니다.
 - AI가 말한 금리와 지금 공시를 영수증 두 장으로 나란히 놓고, 왜 다른지와 내 금액의 세후 이자 차이를 보여 줍니다.
 - 첫 거래, 마케팅 동의, 비대면 가입 가운데 해당하는 조건을 누르면 금리가 더 높은 예금을 다시 비교합니다.
 - 고른 예금의 금리, 우대조건, 중도해지를 은행에 물어볼 글로 만들어 복사하고, 만기일을 달력에 담을 수 있습니다.
@@ -39,6 +40,7 @@ npm run extract -- 2026-12-20  # AI 답에서 상품과 금리 뽑기 → data/a
 npm run match -- 2026-12-20    # 매칭표를 공시와 비교하고, 새 상품의 후보를 보여 줌 (.env의 FINLIFE_API_KEY 필요)
 npm run judge -- 2026-12-20    # 판정 미리 보기. 화면에만 보여 주고 저장하지 않음
 npm run phone    # 만든 페이지를 휴대폰 너비로 점검 (build 다음에. 크롬 필요)
+npm run morning  # 만기일 아침 화면이 열리고 닫히는지 점검 (build 다음에. 크롬 필요)
 npm run phone:shots  # 아래 휴대폰 그림 → docs/images/ (화면이 바뀌었을 때. 크롬 필요)
 npm run og       # 상품마다의 공유 그림 → public/og/ (매칭표에 새 상품이 생겼을 때. 크롬 필요)
 ```
@@ -60,9 +62,9 @@ npm run og       # 상품마다의 공유 그림 → public/og/ (매칭표에 �
 
 ## 휴대폰 화면
 
-| 금리 견주기 | 주마다 말해 온 금리 | 내 조건으로 비교 | 너비 320px |
-|---|---|---|---|
-| ![너비 390px 첫 화면. AI의 답과 지금 공시가 영수증 두 장으로 나란히 있고, 다른 숫자에 빨간 밑줄이 있다](docs/images/phone-1-receipts.png) | ![왜 다른지 아래에, 주마다 AI가 말한 금리가 점으로 찍혀 있다](docs/images/phone-2-history.png) | ![첫 거래 조건을 누르자 이 상품의 금리가 오르고, 은행에 물어볼 글이 바뀌었다](docs/images/phone-3-conditions.png) | ![너비 320px에서도 영수증 두 장이 나란히 있다](docs/images/phone-4-narrow.png) |
+| 만기일 아침 | 금리 견주기 | 주마다 말해 온 금리 | 내 조건으로 비교 | 너비 320px |
+|---|---|---|---|---|
+| ![너비 390px. 어두운 초록 화면에 만기일이 크게 있고, AI가 말한 금리와 지금 공시로 받을 이자가 종이 두 장으로 도착했다](docs/images/phone-1-morning.png) | ![AI의 답과 지금 공시가 영수증 두 장으로 나란히 있고, 다른 숫자에 빨간 밑줄이 있다](docs/images/phone-2-receipts.png) | ![왜 다른지 아래에, 주마다 AI가 말한 금리가 점으로 찍혀 있다](docs/images/phone-3-history.png) | ![처음 거래한다는 버튼을 누르자 이 상품의 금리가 오르고, 은행에 물어볼 글이 바뀌었다](docs/images/phone-4-conditions.png) | ![너비 320px에서도 만기일 아침의 글자가 잘리지 않는다](docs/images/phone-5-narrow.png) |
 
 그림의 은행, 상품, 금리는 지어낸 값입니다. 공시 데이터를 저장소에 저장하지 않기 때문에 실제 화면을 찍어 두지 않습니다. 실제 값은 [공개 주소](https://grate-one.vercel.app)에서 볼 수 있습니다.
 
@@ -84,7 +86,7 @@ npm run og       # 상품마다의 공유 그림 → public/og/ (매칭표에 �
 | 내 조건으로 더 높은 예금이 없음 | 없다고 알림 | `src/components/Compare.astro` |
 | 금액이 범위를 벗어남 | 적을 수 있는 범위와, 지금 이자를 계산한 금액을 알림 | `src/components/Compare.astro` |
 | 복사가 막힌 브라우저 | 글을 선택해 두고 직접 복사하라고 알림 | `src/components/next-step.ts` |
-| 자바스크립트가 꺼짐 | 1,000만 원으로 계산한 값은 보이고, 바꿀 수 없다고 알림 | `src/components/Page.astro` |
+| 자바스크립트가 꺼짐 | 만기일 버튼 없이 1,000만 원으로 계산한 값을 처음부터 보여 주고, 바꿀 수 없다고 알림 | `src/components/Page.astro` |
 | 없는 주소 | 첫 화면으로 가는 링크 | `src/pages/404.astro` |
 
 ## 데이터 흐름
