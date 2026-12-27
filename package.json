@@ -16,7 +16,8 @@
     "collect": "node scripts/collect-genrank.ts",
     "extract": "node scripts/extract-answers.ts",
     "match": "node scripts/match-products.ts",
-    "judge": "node scripts/judge-answers.ts"
+    "judge": "node scripts/judge-answers.ts",
+    "og": "node scripts/make-og.ts"
   },
   "dependencies": {
     "astro": "^7.5.2"
