@@ -6,21 +6,24 @@ import { offerRows } from '../lib/offers.ts';
 import { explain, pct, readable, won } from '../lib/screen.ts';
 import { loadWeek, offerId } from '../lib/week.ts';
 
-const { week, question, judged, products, offers, checkedAt } = await loadWeek();
+const { week, question, judged, products, offers, historyOf, totalWeeks, checkedAt } = await loadWeek();
 
 const title = '그 금리 — AI가 말한 예금 금리, 지금 공시와 맞춰 보세요';
 const description =
   'AI가 추천한 예금·적금의 금리를 금융감독원 공시와 나란히 놓고, 왜 다른지와 세후 이자 차이를 보여 줍니다.';
 
-const AI_NAMES: Record<string, string> = {
-  'openai/gpt-6-luna': 'ChatGPT',
-  'anthropic/claude-haiku-5.5': 'Claude',
-  'google/gemini-3.5-flash-lite': 'Gemini',
-  'serpapi/google-ai-overview': 'Google AI 개요',
-  'serpapi/naver-ai-mode': '네이버 AI 탭',
-  'serpapi/naver-ai-overview': '네이버 AI 브리핑',
-};
-const aiName = (id: string) => AI_NAMES[id] ?? id;
+// 모델 버전은 주마다 바뀌어서 앞부분으로 찾는다
+const AI_NAMES = [
+  ['openai/', 'ChatGPT'],
+  ['anthropic/', 'Claude'],
+  ['google/', 'Gemini'],
+  ['serpapi/google-ai-overview', 'Google AI 개요'],
+  ['serpapi/google-ai-mode', 'Google AI 모드'],
+  ['serpapi/naver-ai-mode', '네이버 AI 탭'],
+  ['serpapi/naver-ai-overview', '네이버 AI 브리핑'],
+  ['serpapi/bing-copilot', 'Copilot'],
+];
+const aiName = (id: string) => AI_NAMES.find(([prefix]) => id.startsWith(prefix))?.[1] ?? id;
 
 const PRINCIPAL = 10_000_000;
 const interest = (principal: number, rate: number, months: number) => afterTaxInterestDeposit(principal, rate, months);
@@ -111,6 +114,13 @@ const firstRows = offerRows(firstOffers.find((o) => o.id === offerId(first.j.pro
           const aiWon = interest(principal, j.ai.pct, months);
           const officialWon = interest(principal, j.official.pct, months);
           const same = j.verdict === '공시와 같음';
+          // 공시 최고금리와 비교한 금액은 우대조건을 모두 채웠을 때만 맞다
+          const needsAll = j.official.kind === '최고' && j.option.max! > j.option.base!;
+          const history = historyOf(j.product);
+          // 점 그림의 가로 위치. 양 끝 점이 잘리지 않게 조금 안쪽에 둔다
+          const said = history ? [...history.weeks.flatMap((w) => [w.low, w.high]), j.option.max!] : [];
+          const [low, high] = [Math.min(...said), Math.max(...said)];
+          const at = (rate: number) => `${high === low ? 50 : 6 + (88 * (rate - low)) / (high - low)}%`;
           return (
             <article
               id={id}
@@ -170,7 +180,7 @@ const firstRows = offerRows(firstOffers.find((o) => o.id === offerId(first.j.pro
                 <p>{keep(explain(j, item.asOf))}</p>
                 {deposit && !same && (
                   <p class="gap">
-                    <span data-out="principal">1,000만 원</span>을 {months}개월 넣으면 <strong data-out="gap">{won(Math.abs(aiWon - officialWon))}</strong>{' '}
+                    <span data-out="principal">1,000만 원</span>을 {months}개월 넣{needsAll ? '고 우대조건을 모두 채우' : '으'}면 <strong data-out="gap">{won(Math.abs(aiWon - officialWon))}</strong>{' '}
                     {officialWon < aiWon ? '적게' : '많이'} 받아요.
                   </p>
                 )}
@@ -197,6 +207,51 @@ const firstRows = offerRows(firstOffers.find((o) => o.id === offerId(first.j.pro
                   )}
                 </details>
               </section>
+
+              {history && (
+                <section class="history">
+                  <h3>AI는 이 상품을 이렇게 말해 왔어요</h3>
+                  <p>
+                    {history.weeks.length === totalWeeks ? `${totalWeeks}주 내내` : `${history.weeks.length}주에 걸쳐`} AI 답 {history.answers}개에 나왔어요.
+                    {history.undated > 0 && ` 그중 ${history.undated}개에는 언제 자료인지 적혀 있지 않았어요.`}
+                  </p>
+                  <ol class="strip">
+                    {history.weeks.map((w) => (
+                      <li>
+                        <span class="week">{shortDate(w.week)}</span>
+                        <span class="track" aria-hidden="true">
+                          <i class="now" style={`left:${at(j.option.max!)}`} />
+                          {w.points.map((p) => (
+                            <i
+                              class:list={['dot', !p.isMax && 'open']}
+                              style={`left:${at(p.pct)};--size:${6 + 3 * Math.min(p.count, 3)}px`}
+                              title={`${pct(p.pct)} · 답 ${p.count}개`}
+                            />
+                          ))}
+                        </span>
+                        <span class="said">{w.low === w.high ? pct(w.high) : `${w.low.toFixed(2)}~${pct(w.high)}`}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  <ul class="legend">
+                    <li><i class="dot" />최고금리</li>
+                    <li><i class="dot open" />기본금리거나 종류를 안 밝힘</li>
+                    <li><i class="now" />지금 공시{j.option.base === j.option.max ? '' : ' 최고금리'} {pct(j.option.max!)}</li>
+                  </ul>
+                  <p class="note">점이 클수록 같은 금리를 말한 답이 많아요. 지난 주의 공시는 저장하지 않아서, 그때 답이 공시와 같았는지는 알 수 없어요.</p>
+                  <details>
+                    <summary>답 {history.answers}개 모두 보기</summary>
+                    <ul>
+                      {history.rows.map((r) => (
+                        <li>
+                          {shortDate(r.week)} {aiName(r.model)}: {r.rates.map((x) => (x.kind === '모름' ? pct(x.pct) : `${x.kind} ${pct(x.pct)}`)).join(', ')}
+                          <span class="note">{r.asOf ? `"${r.asOf}"` : '자료 날짜 안 적힘'}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                </section>
+              )}
             </article>
           );
         })
@@ -587,6 +642,7 @@ const firstRows = offerRows(firstOffers.find((o) => o.id === offerId(first.j.pro
   }
   .why h3,
   .next h2,
+  .history h3,
   .tally h2 {
     font-size: 1.125rem;
     line-height: 1.4;
@@ -602,7 +658,8 @@ const firstRows = offerRows(firstOffers.find((o) => o.id === offerId(first.j.pro
     padding: 0.625rem 0;
     cursor: pointer;
   }
-  .why summary {
+  .why summary,
+  .history summary {
     font-size: 0.875rem;
     color: var(--bankbook);
     font-weight: 600;
@@ -612,9 +669,91 @@ const firstRows = offerRows(firstOffers.find((o) => o.id === offerId(first.j.pro
     background: rgb(255 255 255 / 0.55);
     font-size: 0.9375rem;
   }
-  .why details li {
+  .why details li,
+  .history details li {
     margin-top: 0.5rem;
     font-size: 0.875rem;
+  }
+
+  .history {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--bankbook);
+  }
+  .history > p {
+    margin-top: 0.375rem;
+  }
+  .strip {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .strip li {
+    display: grid;
+    grid-template-columns: 4.25rem 1fr 5.5rem;
+    align-items: center;
+    height: 1.75rem;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .week {
+    color: var(--soft);
+  }
+  .said {
+    text-align: right;
+    font-weight: 600;
+  }
+  .strip li:last-child .week,
+  .strip li:last-child .said {
+    color: var(--ink);
+    font-weight: 800;
+  }
+  .track {
+    position: relative;
+    height: 100%;
+    background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
+  }
+  .dot {
+    --size: 9px;
+    box-sizing: content-box;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: var(--bankbook);
+  }
+  .dot.open {
+    background: var(--desk);
+    box-shadow: inset 0 0 0 2px var(--bankbook);
+  }
+  .track .dot {
+    position: absolute;
+    top: 50%;
+    translate: -50% -50%;
+    /* 겹친 점이 구분되게 바탕색 테두리를 둔다 */
+    border: 2px solid var(--desk);
+  }
+  .now {
+    width: 0;
+    height: 1em;
+    border-left: 2px dashed var(--ink);
+  }
+  .track .now {
+    position: absolute;
+    inset-block: 0;
+    height: auto;
+    translate: -50% 0;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 0.875rem;
+    margin: 0.625rem 0 0;
+    font-size: 0.8125rem;
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
   }
 
   .next {

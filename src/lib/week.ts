@@ -1,9 +1,11 @@
 // 가장 최근 주의 AI 답을 지금 공시로 판정한다. 빌드할 때 한 번 실행되고 결과는 저장하지 않는다.
 import { FINLIFE_API_KEY } from 'astro:env/server';
+import past from '../../data/history.json';
 import matches from '../../data/matches.json';
 import type { Item } from '../../scripts/extract.ts';
 import { readBonuses } from './conditions.ts';
 import { fetchProducts, type Product } from './finlife.ts';
+import { summarize, type Said } from './history.ts';
 import { judge, pickOption, type Judgement } from './judge.ts';
 import { neededOffers, type Offer } from './offers.ts';
 
@@ -40,6 +42,23 @@ function depositOffers(products: Product[], months: number): Offer[] {
   });
 }
 
+/** 상품마다 AI들이 말해 온 금리. 손으로 확인한 지난 기록에 data/answers/의 모든 주를 더한다. */
+function sayings(): Map<string, Said[]> {
+  const byProduct = new Map<string, Said[]>();
+  const add = (type: string, coNo: string, code: string, said: Said) => {
+    const key = `${type}/${coNo}-${code}`;
+    byProduct.set(key, [...(byProduct.get(key) ?? []), said]);
+  };
+  for (const h of past) add(h.type, h.fin_co_no, h.fin_prdt_cd, h as Said);
+  for (const { week, items } of Object.values(files)) {
+    for (const item of items) {
+      const m = matches.find((x) => x.bank === item.bank && x.product === item.product && x.type === item.type);
+      if (m?.fin_co_no && m.fin_prdt_cd) add(m.type, m.fin_co_no, m.fin_prdt_cd, { week, model: item.model, rates: item.rates, asOf: item.asOf });
+    }
+  }
+  return byProduct;
+}
+
 export async function loadWeek() {
   const latest = files[Object.keys(files).sort().at(-1)!];
   cache.finlife ??= fetchProducts({
@@ -57,5 +76,8 @@ export async function loadWeek() {
     const mine = new Set(deposits.filter((j) => j.option.months === months).map((j) => offerId(j.product)));
     offers[months] = neededOffers(all.filter((o) => mine.has(o.id)), all);
   }
-  return { offers, week: latest.week, question: latest.question, judged, products, checkedAt: new Date() };
+  const said = sayings();
+  const historyOf = (p: Product) => summarize(said.get(`${p.type}/${offerId(p)}`) ?? []);
+  const totalWeeks = new Set([...said.values()].flat().map((s) => s.week)).size;
+  return { historyOf, totalWeeks, offers, week: latest.week, question: latest.question, judged, products, checkedAt: new Date() };
 }

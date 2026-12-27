@@ -37,9 +37,11 @@ export function judge(said: Said, matches: Match[], products: Product[]): Judgem
   const onlyMax = said.rates.every((r) => equal(r.pct, max.pct)) && !equal(base.pct, max.pct);
   if (onlyMax) return { verdict: '최고금리만 말함', ai: said.rates[0], official: base, ...shared };
 
-  const wrong = said.rates.find((r) =>
+  const wrongs = said.rates.filter((r) =>
     r.kind === '모름' ? !equal(r.pct, base.pct) && !equal(r.pct, max.pct) : !equal(r.pct, r.kind === '기본' ? base.pct : max.pct),
   );
+  // 둘 다 다르면 답에 적힌 순서와 관계없이 최고금리를 비교한다
+  const wrong = wrongs.find((r) => r.kind === '최고') ?? wrongs[0];
   if (wrong) return { verdict: '공시와 다름', ai: wrong, official: wrong.kind === '기본' ? base : max, ...shared };
 
   const ai = said.rates.find((r) => equal(r.pct, base.pct)) ?? said.rates[0];

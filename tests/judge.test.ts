@@ -58,6 +58,13 @@ describe('judge: 금리 비교', () => {
       verdict: '공시와 다름', ai: { kind: '최고', pct: 1.35 }, official: { kind: '최고', pct: 1.25 },
     });
   });
+  it('기본과 최고가 모두 다르면 말한 순서와 관계없이 최고금리를 비교한다', () => {
+    const base = { kind: '기본' as const, pct: 1 };
+    const max = { kind: '최고' as const, pct: 1.35 };
+    for (const rates of [[base, max], [max, base]]) {
+      expect(run(rates)).toMatchObject({ verdict: '공시와 다름', ai: max, official: { kind: '최고', pct: 1.25 } });
+    }
+  });
   it('종류를 모르는 금리가 다르면 공시 최고금리와 짝짓는다', () => {
     expect(run([{ kind: '모름', pct: 1.15 }])).toMatchObject({ verdict: '공시와 다름', official: { kind: '최고', pct: 1.25 } });
   });
