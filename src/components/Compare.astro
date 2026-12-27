@@ -3,7 +3,7 @@
 import { aiOf } from '../lib/address.ts';
 import { askText } from '../lib/ask.ts';
 import { afterTaxInterestDeposit } from '../lib/calc.ts';
-import { CHIPS } from '../lib/conditions.ts';
+import { CHIPS, CHIP_LABEL } from '../lib/conditions.ts';
 import { caseOf } from '../lib/morning.ts';
 import { offerRows } from '../lib/offers.ts';
 import { amountText, explain, monthText, pct, readable, shortDate, won } from '../lib/screen.ts';
@@ -256,12 +256,12 @@ const firstTravels = !absent && shown[0].item.type === '예금';
 <section class:list={['next', firstTravels && 'fold']} id="next" hidden={!firstRows.length}>
   <h2>내 조건으로 더 높은 <span id="next-months">{firstMonths}</span>개월 예금</h2>
   <fieldset class="chips">
-    <legend>해당하는 조건을 누르면 다시 비교해요</legend>
+    <legend>해당하는 것을 누르면 다시 비교해요</legend>
     {
       CHIPS.map((chip) => (
         <label>
           <input type="checkbox" name="chip" value={chip} autocomplete="off" />
-          <span>{chip}</span>
+          <span>{CHIP_LABEL[chip]}</span>
         </label>
       ))
     }
@@ -285,7 +285,7 @@ const firstTravels = !absent && shown[0].item.type === '예금';
   <p id="same-order" class="note" role="status" hidden>고른 조건을 넣어도 이 순서는 그대로예요. 더 높은 예금들이 이 조건으로 금리를 더 주지 않아요.</p>
   <p id="no-offers" hidden={firstRows.length > 1}>이 조건에서는 이 상품보다 금리가 높은 예금이 공시에 없어요.</p>
   <p class="note">
-    차이는 이 상품과 비교한 세후 이자예요. 공시 금리가 높은 순서이고, 가입 권유가 아니에요. "첫 거래"의 뜻은 은행마다 조금씩 달라요.
+    차이는 이 상품과 비교한 세후 이자예요. 공시 금리가 높은 순서이고, 가입 권유가 아니에요. "처음 거래"의 뜻은 은행마다 조금씩 달라요.
   </p>
   <NextStep
     text={firstMine ? askText(firstMine, [], PRINCIPAL, firstMonths, officialMonth) : ''}

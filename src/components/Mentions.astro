@@ -1,12 +1,12 @@
 ---
-// 첫 화면 문장의 근거: AI 답마다 우대조건을 어디까지 적었는지
+// AI 답마다 우대조건을 어디까지 적었는지
 import { aiOf } from '../lib/address.ts';
 import type { Mention, tallyMentions } from '../lib/mentions.ts';
 import { readable, shortDate } from '../lib/screen.ts';
 
 type Props = { question: { text: string; url: string }; tally: ReturnType<typeof tallyMentions> };
 const { question, tally } = Astro.props;
-const { total, weeks, groups } = tally;
+const { total, named, stated, weeks, groups } = tally;
 
 const MEANING: Record<Mention['said'], string> = {
   '조건의 몫을 적음': '조건과 그 조건이 올리는 금리를 함께 적은 답이에요.',
@@ -17,10 +17,10 @@ const MEANING: Record<Mention['said'], string> = {
 };
 ---
 
-<section class="tally" id="conditions" tabindex="-1">
-  <h2>AI 답 {total}편이 우대조건을 어디까지 적었는지 봤어요</h2>
+<section class="tally" id="conditions">
+  <h2>우대조건을 든 AI 답 {named}편 중, 조건별 금리를 직접 적은 답은 {stated}편이에요</h2>
   <p>
-    "<a href={question.url}>{question.text}</a>"라고 물은 {weeks.count}주({shortDate(weeks.from)}~{shortDate(weeks.to)} 주)의 답이에요. Claude로 답 전문을 읽고 나눴어요.
+    "<a href={question.url}>{question.text}</a>"라고 물은 {weeks.count}주({shortDate(weeks.from)}~{shortDate(weeks.to)} 주)의 답 {total}편을 Claude로 모두 읽고 나눴어요.
   </p>
   {
     groups.map(({ said, items }) => (

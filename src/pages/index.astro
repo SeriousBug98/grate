@@ -26,10 +26,6 @@ const NOT_COMPARED = [
   data={data}
 >
   <h1>만기 된 예금, AI가 말한 금리로 옮기기 전에 확인하세요</h1>
-  <p class="fact">
-    우대조건을 든 AI 답 {tally.named}편 중, 조건별 금리를 직접 적은 답은 <b>{tally.stated}편</b>이에요.{' '}
-    <a href="/#conditions" id="to-conditions">답 {tally.total}편 보기</a>
-  </p>
   <Compare data={data} shown={allRows} />
 
   <section class="tally">
@@ -83,15 +79,3 @@ const NOT_COMPARED = [
   </section>
   <Mentions question={mentions.question} tally={tally} />
 </Page>
-
-<script>
-  // 상품을 고르면 주소가 그 상품의 것으로 바뀌어 있다. 주소를 건드리지 않고 내려가서 고른 상품을 그대로 둔다
-  document.querySelector('#to-conditions')!.addEventListener('click', (e) => {
-    const { metaKey, ctrlKey, shiftKey } = e as MouseEvent;
-    if (metaKey || ctrlKey || shiftKey) return;
-    e.preventDefault();
-    const section = document.querySelector<HTMLElement>('#conditions')!;
-    section.scrollIntoView();
-    section.focus({ preventScroll: true });
-  });
-</script>

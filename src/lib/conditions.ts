@@ -3,6 +3,12 @@
 
 export const CHIPS = ['첫 거래', '마케팅 동의', '비대면 가입'] as const;
 export type Chip = (typeof CHIPS)[number];
+/** 버튼에 보이는 말. 계산에는 CHIPS의 이름을 쓴다 */
+export const CHIP_LABEL: Record<Chip, string> = {
+  '첫 거래': '이 은행과 처음 거래해요',
+  '마케팅 동의': '마케팅 알림에 동의할게요',
+  '비대면 가입': '앱이나 인터넷으로 가입할게요',
+};
 export type Bonus = { chip: Chip; pct: number; text: string };
 
 const PCT = /(\d+(?:\.\d+)?)\s*%/;

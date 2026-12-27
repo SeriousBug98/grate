@@ -78,13 +78,6 @@ h1 {
   font-size: 0.875rem;
 }
 
-.fact {
-  margin-top: 0.75rem;
-}
-.fact a {
-  white-space: nowrap;
-}
-
 .pick {
   display: grid;
   grid-template-columns: 1fr 8.5rem;
