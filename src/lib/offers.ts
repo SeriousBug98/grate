@@ -51,13 +51,14 @@ export function neededOffers(mines: Offer[], offers: Offer[]): Offer[] {
   return offers.filter((o) => ids.has(o.id));
 }
 
-export type Row = { where: string; title: string; rate: number; diff: number | null; notes: string[] };
+export type Row = { id: string; where: string; title: string; rate: number; diff: number | null; notes: string[] };
 
 /** 화면에 보여 줄 줄. 첫 줄은 내 상품이고, 나머지는 세후 이자 차이를 함께 준다. */
 export function offerRows(mine: Offer, offers: Offer[], chips: Chip[], principal: number, months: number): Row[] {
   const { sameBank, others } = higherOffers(mine, offers, chips);
   const interest = (o: Offer) => afterTaxInterestDeposit(Math.min(principal, o.limit ?? Infinity), rateFor(o, chips), months);
   const row = (where: string, o: Offer): Row => ({
+    id: o.id,
     where,
     title: `${o.company} ${o.name}`,
     rate: rateFor(o, chips),
