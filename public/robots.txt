@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://grate-one.vercel.app/sitemap.xml

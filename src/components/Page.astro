@@ -1,0 +1,55 @@
+---
+// 모든 페이지가 함께 쓰는 틀: 제목, 공유 정보, 머리말, 꼬리말
+import { monthText, shortDate } from '../lib/screen.ts';
+import type { Week } from '../lib/week.ts';
+import '../styles/global.css';
+
+type Props = { title: string; description: string; data: Week };
+const { title, description, data } = Astro.props;
+const { week, question, products, checkedAt } = data;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL('/og.png', Astro.site).href;
+const checked = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', timeZone: 'Asia/Seoul' }).format(checkedAt);
+const officialMonth = monthText(products[0].month);
+---
+
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="그 금리" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="AI가 말한 금리와 지금 공시를 적은 영수증 두 장" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <header>
+      <a class="name" href="/">그 금리</a>
+      <p class="edition">AI 답 {shortDate(week)} 주 · 공시 {checked} 확인</p>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer>
+      <p>출처: <a href={question.url}>GenRank.com</a> · <a href="https://finlife.fss.or.kr">금융감독원 금융상품 한눈에</a></p>
+      <p>금융상품통합비교공시시스템(금융감독원) 금융회사 상품정보를 사용한 결과입니다. 공시 기준월은 {officialMonth}입니다.</p>
+      <p>
+        AI 답은 <a href={question.url}>GenRank.com</a>이 {shortDate(week)} 주에 모은 것입니다. 세후 이자는 단리, 세율 15.4%로 계산했습니다.
+      </p>
+      <p>가입을 권유하는 글이 아닙니다. 가입 전에 금융회사에서 금리와 조건을 다시 확인하세요.</p>
+    </footer>
+  </body>
+</html>

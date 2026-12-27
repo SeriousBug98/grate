@@ -1,0 +1,29 @@
+---
+import Compare from '../../components/Compare.astro';
+import Page from '../../components/Page.astro';
+import { productPath, productTitle } from '../../lib/address.ts';
+import { shortDate } from '../../lib/screen.ts';
+import { loadWeek, productName } from '../../lib/week.ts';
+
+export async function getStaticPaths() {
+  const data = await loadWeek();
+  return data.tracked
+    .filter(({ product }) => product.type === '적금')
+    .map((it) => ({ params: { product: productPath(it.product).split('/')[2] }, props: { data, it } }));
+}
+
+const { data, it } = Astro.props;
+const name = productName(it.product);
+const shown = data.rows.filter((r) => r.path === productPath(it.product));
+const weeks = new Set(data.saidOf(it.product).map((s) => s.week)).size;
+const title = productTitle(name, shown.length);
+const description = shown.length
+  ? `${shortDate(data.week)} 주 AI 답 ${shown.length}개가 말한 ${name}의 금리를 지금 금융감독원 공시와 나란히 놓고, ${weeks > 1 ? `${weeks}주에 걸쳐 AI가 말해 온 금리도` : '왜 다른지'} 보여 줍니다.`
+  : `${name}의 지금 금융감독원 공시와, AI 답에 나왔던 금리와 자료 날짜를 보여 줍니다.`;
+---
+
+<Page title={title} description={description} data={data}>
+  <h1>{name}, AI가 말한 금리와 지금 공시</h1>
+  <Compare data={data} shown={shown} absent={shown.length ? undefined : it} />
+  <p class="home"><a href="/">이번 주 AI 답을 모두 맞춰 본 결과 보기</a></p>
+</Page>
