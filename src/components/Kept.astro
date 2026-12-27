@@ -1,0 +1,29 @@
+---
+// 담아 둔 상품을 첫 화면 위에 보여 준다. 담은 것이 있을 때만 나온다
+import { productPath } from '../lib/address.ts';
+import type { KeptProduct } from '../lib/kept.ts';
+import { monthText } from '../lib/screen.ts';
+import type { Week } from '../lib/week.ts';
+
+type Props = { data: Week };
+const { tracked, weeksOf, products, question } = Astro.props.data;
+const all: Record<string, KeptProduct> = Object.fromEntries(
+  tracked.map(({ key, name, now }) => [
+    productPath(key),
+    {
+      name,
+      deposit: key.type === '예금',
+      weeks: weeksOf(key).map(({ week, low, high }) => ({ week, low, high })),
+      now: now && { months: now.option.months, base: now.option.base!, max: now.option.max!, limit: now.product.limit },
+    },
+  ]),
+);
+---
+
+<section class="kept" id="kept" hidden>
+  <h2>담아 둔 상품</h2>
+  <ul></ul>
+  <p class="note">AI 답은 <a href={question.url}>GenRank 질문</a>에서 모았어요. 공시 기준 {monthText(products[0].month)}. 가입 권유가 아니에요. 담은 상품과 금액은 이 브라우저에만 남아요.</p>
+  <template><li><p><a></a> <button type="button" class="plain">빼기</button></p></li></template>
+</section>
+<script type="application/json" id="kept-data" set:html={JSON.stringify(all).replace(/</g, '\\u003c')} />

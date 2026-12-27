@@ -19,6 +19,10 @@ export const longDate = (iso: string) => `${Number(iso.slice(0, 4))}년 ${shortD
 /** "202701" → "2027년 1월" */
 export const monthText = (yyyymm: string) => `${yyyymm.slice(0, 4)}년 ${Number(yyyymm.slice(4))}월`;
 
+/** "3.00~3.20%". 둘이 같으면 하나만 적는다 */
+export const rangeText = (low: number, high: number) => (low === high ? pct(high) : `${low.toFixed(2)}~${pct(high)}`);
+export const officialText = (base: number, max: number) => `지금 공시는 ${max > base ? `기본 ${pct(base)}, 최고 ${pct(max)}` : pct(base)}예요.`;
+
 /** 받침 없는 한글로 끝나는지 */
 const endsWithVowel = (s: string) => /[가-힣]$/.test(s) && (s.charCodeAt(s.length - 1) - 0xac00) % 28 === 0;
 
@@ -31,7 +35,7 @@ export function explain(j: Extract<Judgement, { ai: unknown }>, asOf: string | n
   if (j.verdict === '공시와 같음') {
     return `AI가 말한 금리와 지금 공시가 같아요.${max! > base! ? ` 우대조건을 모두 채우면 ${pct(max!)}까지 받아요.` : ''}`;
   }
-  const now = max! > base! ? `지금 공시는 기본 ${pct(base!)}, 최고 ${pct(max!)}예요.` : `지금 공시는 ${pct(base!)}예요.`;
+  const now = officialText(base!, max!);
   return asOf
     ? `AI 답에는 "${asOf}"${endsWithVowel(asOf) ? '라고' : '이라고'} 적혀 있어요. ${now} 그 뒤에 금리가 바뀌었을 수도 있어요.`
     : `${now} AI 답에 자료 날짜가 없어서 왜 다른지는 확인하지 못했어요.`;

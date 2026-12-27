@@ -5,7 +5,7 @@ import matches from '../../data/matches.json';
 import type { Item } from '../../scripts/extract.ts';
 import { readBonuses } from './conditions.ts';
 import { fetchProducts, type Option, type Product } from './finlife.ts';
-import { summarize, type Said } from './history.ts';
+import { byWeek, summarize, type Said } from './history.ts';
 import { answerUrls, fullName, productPath } from './address.ts';
 import { currentOption, judge, pickOption, type Judgement } from './judge.ts';
 import { neededOffers, type Offer } from './offers.ts';
@@ -17,7 +17,7 @@ type Compared = Extract<Judgement, { ai: unknown }>;
 export type Row = { id: string; item: Item; j: Compared; path: string; url: string };
 type Key = Pick<Product, 'type' | 'finCoNo' | 'finPrdtCd'>;
 /** AI 답에 한 번이라도 나온 상품. 지금 공시에 금리가 없으면 now가 null */
-export type Tracked = { key: Key; name: string; now: { product: Product; option: Option } | null };
+export type Tracked = { key: Key; name: string; bank: string; now: { product: Product; option: Option } | null };
 export const ORDER = ['공시와 다름', '최고금리만 말함', '공시와 같음'] as const;
 
 const files = import.meta.glob<Answers>('../../data/answers/*/financial-banks-transactional-general.json', { eager: true, import: 'default' });
@@ -120,6 +120,7 @@ export async function loadWeek() {
     tracked.set(productPath(key), {
       key,
       name: product ? productName(product) : fullName(m.bank, m.product),
+      bank: m.bank,
       now: product && option ? { product, option } : null,
     });
   }
@@ -133,6 +134,7 @@ export async function loadWeek() {
     offersFor,
     saidOf,
     historyOf: (key: Key) => summarize(saidOf(key)),
+    weeksOf: (key: Key) => byWeek(saidOf(key)),
     totalWeeks: new Set([...said.values()].flat().map((s) => s.week)).size,
     checkedAt: new Date(),
   };

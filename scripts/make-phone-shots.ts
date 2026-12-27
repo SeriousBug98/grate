@@ -48,7 +48,7 @@ const put = (path: string, value: unknown) => {
   writeFileSync(join(temp, path), typeof value === 'string' ? value : JSON.stringify(value));
 };
 try {
-  for (const path of ['src', 'scripts', 'public', 'astro.config.mjs', 'package.json', 'tsconfig.json', 'data/condition-mentions.json']) cpSync(path, join(temp, path), { recursive: true });
+  for (const path of ['src', 'scripts', 'public', 'astro.config.mjs', 'package.json', 'tsconfig.json', 'data/condition-mentions.json', 'data/bank-pages.json']) cpSync(path, join(temp, path), { recursive: true });
   symlinkSync(resolve('node_modules'), join(temp, 'node_modules'));
   put('data/history.json', history);
   put('data/matches.json', matches);

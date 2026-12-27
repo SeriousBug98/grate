@@ -3,7 +3,7 @@
 import { aiOf } from '../lib/address.ts';
 import type { Option } from '../lib/finlife.ts';
 import type { History } from '../lib/history.ts';
-import { pct, shortDate } from '../lib/screen.ts';
+import { pct, rangeText, shortDate } from '../lib/screen.ts';
 
 type Props = {
   history: History;
@@ -42,7 +42,7 @@ const at = (rate: number) => `${high === low ? 50 : 6 + (88 * (rate - low)) / (h
             />
           ))}
         </span>
-        <span class="said">{w.low === w.high ? pct(w.high) : `${w.low.toFixed(2)}~${pct(w.high)}`}</span>
+        <span class="said">{rangeText(w.low, w.high)}</span>
       </li>
     ))}
   </ol>

@@ -2,6 +2,7 @@
 // 상품과 금액을 고르고, AI가 말한 금리와 지금 공시를 견주는 부분. 첫 화면과 상품 페이지가 같이 쓴다
 import { aiOf } from '../lib/address.ts';
 import { askText } from '../lib/ask.ts';
+import { bankPage } from '../lib/bank-page.ts';
 import { afterTaxInterestDeposit } from '../lib/calc.ts';
 import { CHIPS, CHIP_LABEL } from '../lib/conditions.ts';
 import { caseOf } from '../lib/morning.ts';
@@ -28,7 +29,7 @@ const absentHistory = absent && historyOf(absent.key);
 const officialMonth = monthText(products[0].month);
 const SAID = { 기본: '기본금리', 최고: '최고금리', 모름: '기본인지 최고인지 안 적힘' };
 /** "4.11%예요"가 % 뒤에서 줄이 나뉘지 않게 한다 */
-const keep = (s: string) => s.replace(/%(?=[가-힣])/g, '%\u2060');
+const keepLine = (s: string) => s.replace(/%(?=[가-힣])/g, '%\u2060');
 
 const PRINCIPAL = 10_000_000;
 const interest = (principal: number, rate: number, months: number) => afterTaxInterestDeposit(principal, rate, months);
@@ -77,6 +78,10 @@ const firstTravels = !absent && shown[0].item.type === '예금';
     </div>
   )
 }
+<div class="keep">
+  <button type="button" id="keep" class="plain">이 상품 담아 두기</button>
+  <p id="keep-note" class="note" role="status"></p>
+</div>
 
 {
   absent && (
@@ -96,6 +101,7 @@ const firstTravels = !absent && shown[0].item.type === '예금';
             ? `이번 주(${shortDate(week)}) AI 답에도 나왔지만, 비교할 기간의 금리가 공시에 없어서 나란히 놓지 못했어요. 지금 공시와 그동안 나온 답을 보여 드려요.`
             : `이번 주(${shortDate(week)}) AI 답에는 이 상품이 금리와 함께 나오지 않았어요. 지금 공시와 그동안 나온 답만 보여 드려요.`}{' '}
         <a href={question.url}>GenRank 질문 보기</a>
+        {bankPage(absent.bank) && <> · <a href={bankPage(absent.bank)}>GenRank {absent.bank} 보기</a></>}
       </p>
       {now && (
         <div class="receipts alone">
@@ -192,6 +198,7 @@ const firstTravels = !absent && shown[0].item.type === '예금';
               </div>
             </dl>
             <a href={question.url}>GenRank 질문 보기</a>
+            {bankPage(item.bank) && <a href={bankPage(item.bank)}>GenRank {item.bank} 보기</a>}
           </section>
           <section class="receipt">
             <h3>지금 공시</h3>
@@ -222,7 +229,7 @@ const firstTravels = !absent && shown[0].item.type === '예금';
 
         <section class={same ? 'why same' : 'why'}>
           <h3>{same ? '맞춰 봤어요' : '왜 다른가요?'}</h3>
-          <p>{keep(explain(j, item.asOf))}</p>
+          <p>{keepLine(explain(j, item.asOf))}</p>
           {!deposit && <p class="note">적금은 매달 나눠 넣어서 이자 금액을 다르게 계산해야 해요. 지금은 금리만 비교해요.</p>}
           {deposit && limit && (
             <p class="note" data-over hidden={PRINCIPAL <= limit}>
@@ -303,6 +310,7 @@ const firstTravels = !absent && shown[0].item.type === '예금';
   import { morning, type Case } from '../lib/morning.ts';
   import { offerRows, type Offer } from '../lib/offers.ts';
   import { amountText, longDate, won } from '../lib/screen.ts';
+  import { setUpKept } from './kept.ts';
   import { setUpMorning } from './morning.ts';
   import { setUpNextStep } from './next-step.ts';
 
@@ -316,6 +324,7 @@ const firstTravels = !absent && shown[0].item.type === '예금';
   const offers: Record<string, Offer[]> = JSON.parse(document.querySelector('#offer-data')!.textContent!);
   const go = document.querySelector<HTMLElement>('#go')!;
   const updateNextStep = setUpNextStep();
+  const updateKept = setUpKept();
   const root = document.documentElement;
   // 이번 주 답이 없는 상품의 페이지에는 만기일 화면이 없다
   const travel = document.querySelector<HTMLElement>('#travel');
@@ -391,7 +400,9 @@ const firstTravels = !absent && shown[0].item.type === '예금';
 
   /** 고른 상품, 금액, 조건으로 비교 줄을 다시 만든다 */
   function compare() {
-    const article = articles.find((a) => !a.hidden)!;
+    const article = current();
+    // 이번 주 답이 없는 상품은 지금 페이지가 그 상품의 주소다
+    updateKept((article.dataset.url ?? location.pathname).split('#')[0], principal);
     const months = article.dataset.months!;
     const mine = offers[months]?.find((o) => o.id === article.dataset.offer);
     next.hidden = !mine;
