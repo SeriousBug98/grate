@@ -29,6 +29,8 @@ const officialMonth = monthText(products[0].month);
       try {
         if (JSON.parse(sessionStorage.getItem('mine')).seen) document.documentElement.classList.add('seen');
       } catch {}
+      // 비교하는 스크립트를 받지 못했으면 접어 둔 것을 모두 보여 준다
+      addEventListener('load', () => 'ready' in document.documentElement.dataset || document.documentElement.classList.remove('js'));
     </script>
     <title>{title}</title>
     <meta name="description" content={description} />

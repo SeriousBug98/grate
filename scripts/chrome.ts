@@ -83,6 +83,11 @@ export async function openChrome() {
     calm: () => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }),
     /** 페이지의 스크립트를 켜고 끈다. run()은 꺼져 있어도 된다 */
     scripts: (on: boolean) => send('Emulation.setScriptExecutionDisabled', { value: !on }),
+    /** 주소가 맞는 파일을 받지 못하게 한다. 빈 목록이면 푼다 */
+    async block(urls: string[]) {
+      await send('Network.enable');
+      await send('Network.setBlockedURLs', { urls });
+    },
     screenshot: async () => Buffer.from((await send('Page.captureScreenshot')).data, 'base64'),
     async close() {
       const exited = new Promise((resolve) => chrome.once('exit', resolve));

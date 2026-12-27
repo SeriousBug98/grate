@@ -86,6 +86,7 @@ npm run og       # 상품마다의 공유 그림 → public/og/ (매칭표에 �
 | 내 조건으로 더 높은 예금이 없음 | 없다고 알림 | `src/components/Compare.astro` |
 | 금액이 범위를 벗어남 | 적을 수 있는 범위와, 지금 이자를 계산한 금액을 알림 | `src/components/Compare.astro` |
 | 복사가 막힌 브라우저 | 글을 선택해 두고 직접 복사하라고 알림 | `src/components/next-step.ts` |
+| 비교하는 스크립트 파일을 받지 못함 | 만기일 버튼을 감추고, 접어 둔 비교 결과를 1,000만 원 기준으로 모두 보여 줌 | `src/components/Page.astro` |
 | 자바스크립트가 꺼짐 | 만기일 버튼 없이 1,000만 원으로 계산한 값을 처음부터 보여 주고, 바꿀 수 없다고 알림 | `src/components/Page.astro` |
 | 없는 주소 | 첫 화면으로 가는 링크 | `src/pages/404.astro` |
 

@@ -66,7 +66,7 @@ const firstTravels = !absent && shown[0].item.type === '예금';
     <span class="money"><input id="amount" inputmode="numeric" autocomplete="off" value="1,000" aria-describedby="amount-error" />만 원</span>
   </label>
   <p id="go" class="go" role="status" hidden><span></span> <a>고른 상품 보기</a></p>
-  <p id="amount-error" class="error" role="alert" hidden>1만 원부터 100억 원까지 숫자로 적어 주세요. 지금 보이는 이자는 <span id="amount-used">{amountText(PRINCIPAL)}</span>으로 계산한 값이에요.</p>
+  <p id="amount-error" class="error" role="alert" hidden>1만 원부터 100억 원까지 숫자로 적어 주세요. <span id="amount-now" class={firstTravels ? 'fold' : undefined}>지금 보이는 이자는 <span id="amount-used">{amountText(PRINCIPAL)}</span>으로 계산한 값이에요.</span></p>
 </form>
 
 {
@@ -331,7 +331,7 @@ const firstTravels = !absent && shown[0].item.type === '예금';
     go.hidden = true;
     const folds = current().classList.contains('fold');
     if (travel) travel.hidden = !folds;
-    next.classList.toggle('fold', folds);
+    for (const e of [next, document.querySelector('#amount-now')!]) e.classList.toggle('fold', folds);
     compare();
   }
 
@@ -383,6 +383,7 @@ const firstTravels = !absent && shown[0].item.type === '예금';
     try {
       const mine = JSON.parse(sessionStorage.getItem('mine') ?? 'null');
       if (!mine) return;
+      if (mine.seen) root.classList.add('seen');
       amount.value = Number(mine.amount).toLocaleString('ko-KR');
       for (const box of chipBoxes) box.checked = mine.chips.includes(box.value);
     } catch {}
@@ -500,7 +501,14 @@ const firstTravels = !absent && shown[0].item.type === '예금';
   /** 주소 뒤에 AI 이름이 있으면 그 답을, 없으면 첫 답을 보여 준다 */
   const showFromUrl = () => show((articles.find((a) => a.dataset.url === location.pathname + location.hash) ?? articles[0]).id);
   window.addEventListener('hashchange', showFromUrl);
+  // 뒤로 와서 옛 화면이 그대로 살아나면, 다른 페이지에서 바꾼 금액과 조건을 다시 읽는다
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    recall();
+    calculate();
+  });
   recall();
   showFromUrl();
   calculate();
+  root.dataset.ready = '';
 </script>

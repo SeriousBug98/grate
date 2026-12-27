@@ -82,6 +82,51 @@ try {
     expect(!s.travel && !s.folded, `적금은 버튼 없이 영수증이 바로 보여야 함: ${JSON.stringify(s)}`);
   }
 
+  // 앞으로 가기로 닫힌 화면의 방문 기록에 머물지 않는다
+  await fresh();
+  await click('#go-morning');
+  await wait(300);
+  await page.press('Escape');
+  await wait(400);
+  await page.run('history.forward()');
+  await wait(500);
+  s = await state();
+  expect(!s.open && !s.inHistory, `앞으로 가도 만기일 화면의 기록에 머물지 않아야 함: ${JSON.stringify(s)}`);
+
+  // 휴대폰을 가로로 들어도 마지막 문장이 보인다
+  await page.size(844, 390);
+  await fresh();
+  await click('#go-morning');
+  await wait(3500);
+  const bottom = await page.run<number>(`document.querySelector('#slips').lastElementChild.getBoundingClientRect().bottom`);
+  expect(bottom <= 391, `낮은 화면에서도 마지막 문장이 보여야 함: 아래 끝 ${bottom}px`);
+  await page.size(390, 780);
+
+  // 다른 상품 페이지에서 펼치고 뒤로 오면 여기도 펼쳐져 있다
+  await fresh();
+  const [here, there] = await page.run<string[]>(
+    `[...new Set([...document.querySelectorAll('#product option')].filter((o) => document.getElementById(o.value).classList.contains('fold')).map((o) => o.dataset.url.split('#')[0]))]`,
+  );
+  await page.go(site.url + here);
+  await page.go(site.url + there);
+  await click('#show-rates');
+  await page.run('setTimeout(() => history.back(), 0)');
+  await wait(700);
+  s = await state();
+  expect((await page.run('location.pathname')) === here && !s.folded, `뒤로 온 상품 페이지도 펼쳐져 있어야 함: ${JSON.stringify(s)}`);
+
+  await fresh();
+  await page.run(`(() => { const a = document.querySelector('#amount'); a.value = '0'; a.dispatchEvent(new Event('input')); })()`);
+  const error = await page.run<string>(`document.querySelector('#amount-error').innerText`);
+  expect(error !== '' && !error.includes('지금 보이는 이자'), `이자가 접혀 있으면 보이는 이자를 말하지 않아야 함: ${error}`);
+
+  await page.block(['*/_astro/Compare*.js']);
+  await fresh();
+  await wait(100);
+  s = await state();
+  expect(!s.folded && !s.travel, `스크립트 파일을 못 받으면 영수증이 보이고 버튼은 없어야 함: ${JSON.stringify(s)}`);
+  await page.block([]);
+
   await page.calm();
   await fresh();
   await click('#go-morning');

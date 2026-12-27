@@ -177,6 +177,10 @@ button:disabled {
 .morning h2 + p {
   margin-top: 0.5rem;
 }
+.slips > * {
+  /* 1.625rem 위에서 내려오므로, 내려앉을 자리까지 보이게 한다 */
+  scroll-margin-bottom: 2.25rem;
+}
 .slips {
   display: grid;
   gap: 0.625rem;

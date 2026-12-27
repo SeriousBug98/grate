@@ -21,14 +21,21 @@ export function setUpMorning(onClose: (why: boolean) => void): (view: Morning & 
   let why = false;
 
   // 만기일 화면에서 새로 고치면 방문 기록에 표시만 남는다
-  if (history.state?.morning) history.replaceState(null, '');
+  if (history.state?.morning) {
+    history.replaceState(null, '');
+    history.scrollRestoration = 'auto';
+  }
 
   button.addEventListener('click', () => {
     why = true;
     dialog.close();
   });
-  // 휴대폰의 뒤로 가기
-  window.addEventListener('popstate', () => dialog.open && dialog.close());
+  window.addEventListener('popstate', () => {
+    // 휴대폰의 뒤로 가기
+    if (dialog.open) dialog.close();
+    // 닫은 뒤 앞으로 가기를 누르면 빈 기록이 나온다. 있던 곳으로 되돌린다
+    else if (history.state?.morning) history.back();
+  });
   dialog.addEventListener('close', () => {
     timers.forEach(clearTimeout);
     const done = () => {
@@ -64,6 +71,11 @@ export function setUpMorning(onClose: (why: boolean) => void): (view: Morning & 
     dialog.scrollTop = 0;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (calm) for (const arrive of arrivals) arrive();
-    timers = calm ? [] : arrivals.map((arrive, n) => window.setTimeout(arrive, 500 + GAP * n));
+    const land = (arrive: () => void) => {
+      arrive();
+      // 낮은 화면에서는 새로 온 알림이 보이게 내려간다
+      slips.lastElementChild!.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+    timers = calm ? [] : arrivals.map((arrive, n) => window.setTimeout(() => land(arrive), 500 + GAP * n));
   };
 }
