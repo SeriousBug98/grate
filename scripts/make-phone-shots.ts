@@ -73,16 +73,21 @@ globalThis.fetch = async (url) => Response.json(/depositProductsSearch.*topFinGr
   try {
     await page.size(390, 780);
     await page.go(site.url);
-    await shoot('phone-1-receipts', 390);
-    await shoot('phone-2-history', 390, 'article:not([hidden]) .why');
+    await page.calm();
+    await page.run(`document.querySelector('#go-morning').click()`);
+    await shoot('phone-1-morning', 390);
+    await shoot('phone-5-narrow', 320);
+    await page.run(`document.querySelector('#morning-why').click()`);
+    await page.run('new Promise((r) => setTimeout(r, 300))');
+    await shoot('phone-2-receipts', 390, 'article:not([hidden]) h2');
+    await shoot('phone-3-history', 390, 'article:not([hidden]) .why');
     await page.run(`document.querySelector('[name="chip"]').click()`);
-    await shoot('phone-3-conditions', 390, '#next');
-    await shoot('phone-4-narrow', 320);
+    await shoot('phone-4-conditions', 390, '#next');
   } finally {
     await page.close();
     site.close();
   }
-  console.log(`그림 4개를 ${out}/에 만들었어요`);
+  console.log(`그림 5개를 ${out}/에 만들었어요`);
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }

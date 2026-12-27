@@ -32,7 +32,7 @@ export const offerId = (p: Omit<Key, 'type'>) => `${p.finCoNo}-${p.finPrdtCd}`;
 const productName = (p: Product) => fullName(companyName(p.company), oneLine(p.name));
 
 /** 그 기간의 모든 예금을 조건 비교에 쓸 모양으로 바꾼다. */
-function depositOffers(products: Product[], months: number): Offer[] {
+function depositOffers(products: Product[], months: number, pages: Set<string>): Offer[] {
   return products.flatMap((p) => {
     const option = p.type === '예금' ? pickOption(p, months) : undefined;
     if (!option || option.base === null || option.max === null) return [];
@@ -47,6 +47,7 @@ function depositOffers(products: Product[], months: number): Offer[] {
       bonuses: readBonuses(p.conditions, { months, base, max }),
       limit: p.limit,
       members: p.restricted ? oneLine(p.members) : null,
+      path: pages.has(productPath(p)) ? productPath(p) : null,
     };
   });
 }
@@ -99,7 +100,7 @@ export async function loadWeek() {
     const deposits = shown.filter(({ product }) => product.type === '예금');
     const offers: Record<number, Offer[]> = {};
     for (const months of new Set(deposits.map((d) => d.option.months))) {
-      const all = depositOffers(products, months);
+      const all = depositOffers(products, months, new Set(tracked.keys()));
       const mine = new Set(deposits.filter((d) => d.option.months === months).map((d) => offerId(d.product)));
       offers[months] = neededOffers(all.filter((o) => mine.has(o.id)), all);
     }

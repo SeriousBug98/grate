@@ -5,6 +5,9 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 const compact = (date: string) => date.replaceAll('-', '');
 const nextDay = (date: string) => iso(new Date(Date.parse(date) + 86_400_000));
 
+/** 보는 사람의 시간대로 적은 날짜 */
+export const localDate = (d: Date) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+
 /** 맡긴 날에서 몇 달 뒤 같은 날. 그 달에 같은 날이 없으면 그 달의 마지막 날이다. */
 export function maturityDate(start: string, months: number): string {
   const [year, month, day] = start.split('-').map(Number);

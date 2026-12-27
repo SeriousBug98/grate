@@ -8,8 +8,33 @@ export type History = {
   answers: number;
   /** 언제 자료인지 적지 않은 답의 수 */
   undated: number;
+  /** 같은 종류(기본끼리, 최고끼리)의 금리를 말한 AI가 둘 이상인 주의 수 */
+  compared: number;
+  /** 그 가운데 AI들이 함께 말한 금리가 없는 주의 수 */
+  split: number;
   rows: Said[];
 };
+
+function disagreement(rows: Said[]): Pick<History, 'compared' | 'split'> {
+  let compared = 0;
+  let split = 0;
+  for (const week of new Set(rows.map((r) => r.week))) {
+    const kinds = (['기본', '최고'] as const)
+      .map((kind) => {
+        const byModel = new Map<string, Set<number>>();
+        for (const r of rows) {
+          if (r.week !== week) continue;
+          for (const x of r.rates) if (x.kind === kind) byModel.set(r.model, (byModel.get(r.model) ?? new Set<number>()).add(x.pct));
+        }
+        return [...byModel.values()];
+      })
+      .filter((said) => said.length > 1);
+    if (!kinds.length) continue;
+    compared++;
+    if (kinds.some(([one, ...others]) => ![...one].some((pct) => others.every((s) => s.has(pct))))) split++;
+  }
+  return { compared, split };
+}
 
 /** 두 주 이상 나온 상품만 돌려준다. */
 export function summarize(said: Said[]): History | null {
@@ -28,5 +53,5 @@ export function summarize(said: Said[]): History | null {
     points.sort((a, b) => a.pct - b.pct);
     return { week, low: points[0].pct, high: points.at(-1)!.pct, points };
   });
-  return { weeks, answers: rows.length, undated: rows.filter((r) => !r.asOf).length, rows };
+  return { weeks, answers: rows.length, undated: rows.filter((r) => !r.asOf).length, ...disagreement(rows), rows };
 }

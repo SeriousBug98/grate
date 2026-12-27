@@ -3,11 +3,13 @@
 import { aiOf } from '../lib/address.ts';
 import { askText } from '../lib/ask.ts';
 import { afterTaxInterestDeposit } from '../lib/calc.ts';
-import { CHIPS } from '../lib/conditions.ts';
+import { CHIPS, CHIP_LABEL } from '../lib/conditions.ts';
+import { caseOf } from '../lib/morning.ts';
 import { offerRows } from '../lib/offers.ts';
 import { amountText, explain, monthText, pct, readable, shortDate, won } from '../lib/screen.ts';
 import { ORDER, offerId, type Row, type Tracked, type Week } from '../lib/week.ts';
 import History from './History.astro';
+import Morning from './Morning.astro';
 import NextStep from './NextStep.astro';
 
 type Props = {
@@ -37,6 +39,8 @@ const first = absent ? now : shown[0].j;
 const firstMonths = first?.option.months ?? 12;
 const firstMine = first?.product.type === '예금' ? offers[firstMonths].find((o) => o.id === offerId(first.product)) : undefined;
 const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRINCIPAL, firstMonths) : [];
+/** 만기일 아침을 보여 줄 수 있는 상품인지. 적금은 이자를 계산하지 않는다 */
+const firstTravels = !absent && shown[0].item.type === '예금';
 ---
 
 <form class="pick" onsubmit="return false">
@@ -62,8 +66,17 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
     <span class="money"><input id="amount" inputmode="numeric" autocomplete="off" value="1,000" aria-describedby="amount-error" />만 원</span>
   </label>
   <p id="go" class="go" role="status" hidden><span></span> <a>고른 상품 보기</a></p>
-  <p id="amount-error" class="error" role="alert" hidden>1만 원부터 100억 원까지 숫자로 적어 주세요. 지금 보이는 이자는 <span id="amount-used">{amountText(PRINCIPAL)}</span>으로 계산한 값이에요.</p>
+  <p id="amount-error" class="error" role="alert" hidden>1만 원부터 100억 원까지 숫자로 적어 주세요. <span id="amount-now" class={firstTravels ? 'fold' : undefined}>지금 보이는 이자는 <span id="amount-used">{amountText(PRINCIPAL)}</span>으로 계산한 값이에요.</span></p>
 </form>
+
+{
+  !absent && (
+    <div class="travel" id="travel" hidden={!firstTravels}>
+      <button type="button" id="go-morning">만기일 아침으로 가 보기</button>
+      <button type="button" id="show-rates" class="plain">금리부터 보기</button>
+    </div>
+  )
+}
 
 {
   absent && (
@@ -137,14 +150,15 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
     const aiWon = interest(principal, j.ai.pct, months);
     const officialWon = interest(principal, j.official.pct, months);
     const same = j.verdict === '공시와 같음';
-    // 공시 최고금리와 비교한 금액은 우대조건을 모두 채웠을 때만 맞다
-    const needsAll = j.official.kind === '최고' && j.option.max! > j.option.base!;
+    const needsAll = caseOf(j) === 'allMet';
     const history = historyOf(j.product);
     return (
       <article
         id={id}
         data-url={url}
         hidden={n > 0}
+        class={deposit ? 'fold' : undefined}
+        data-case={deposit ? caseOf(j) : undefined}
         data-deposit={deposit ? '' : undefined}
         data-ai={j.ai.pct}
         data-official={j.official.pct}
@@ -239,15 +253,15 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
   })
 }
 
-<section class="next" id="next" hidden={!firstRows.length}>
+<section class:list={['next', firstTravels && 'fold']} id="next" hidden={!firstRows.length}>
   <h2>내 조건으로 더 높은 <span id="next-months">{firstMonths}</span>개월 예금</h2>
   <fieldset class="chips">
-    <legend>해당하는 조건을 누르면 다시 비교해요</legend>
+    <legend>해당하는 것을 누르면 다시 비교해요</legend>
     {
       CHIPS.map((chip) => (
         <label>
           <input type="checkbox" name="chip" value={chip} autocomplete="off" />
-          <span>{chip}</span>
+          <span>{CHIP_LABEL[chip]}</span>
         </label>
       ))
     }
@@ -271,7 +285,7 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
   <p id="same-order" class="note" role="status" hidden>고른 조건을 넣어도 이 순서는 그대로예요. 더 높은 예금들이 이 조건으로 금리를 더 주지 않아요.</p>
   <p id="no-offers" hidden={firstRows.length > 1}>이 조건에서는 이 상품보다 금리가 높은 예금이 공시에 없어요.</p>
   <p class="note">
-    차이는 이 상품과 비교한 세후 이자예요. 공시 금리가 높은 순서이고, 가입 권유가 아니에요. "첫 거래"의 뜻은 은행마다 조금씩 달라요.
+    차이는 이 상품과 비교한 세후 이자예요. 공시 금리가 높은 순서이고, 가입 권유가 아니에요. "처음 거래"의 뜻은 은행마다 조금씩 달라요.
   </p>
   <NextStep
     text={firstMine ? askText(firstMine, [], PRINCIPAL, firstMonths, officialMonth) : ''}
@@ -279,13 +293,17 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
     officialMonth={officialMonth}
   />
 </section>
+{!absent && <Morning officialMonth={officialMonth} />}
 <script type="application/json" id="offer-data" set:html={JSON.stringify(offers).replace(/</g, '\\u003c')} />
 
 <script>
   import { afterTaxInterestDeposit } from '../lib/calc.ts';
+  import { localDate, maturityDate } from '../lib/calendar.ts';
   import type { Chip } from '../lib/conditions.ts';
+  import { morning, type Case } from '../lib/morning.ts';
   import { offerRows, type Offer } from '../lib/offers.ts';
-  import { amountText, won } from '../lib/screen.ts';
+  import { amountText, longDate, won } from '../lib/screen.ts';
+  import { setUpMorning } from './morning.ts';
   import { setUpNextStep } from './next-step.ts';
 
   const select = document.querySelector<HTMLSelectElement>('#product')!;
@@ -298,6 +316,11 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
   const offers: Record<string, Offer[]> = JSON.parse(document.querySelector('#offer-data')!.textContent!);
   const go = document.querySelector<HTMLElement>('#go')!;
   const updateNextStep = setUpNextStep();
+  const root = document.documentElement;
+  // 이번 주 답이 없는 상품의 페이지에는 만기일 화면이 없다
+  const travel = document.querySelector<HTMLElement>('#travel');
+  const goMorning = document.querySelector<HTMLButtonElement>('#go-morning');
+  const current = () => articles.find((a) => !a.hidden)!;
   let principal = 10_000_000;
   let byKey = false;
   let opening = 0;
@@ -306,6 +329,9 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
     for (const a of articles) a.hidden = a.id !== id;
     select.value = id;
     go.hidden = true;
+    const folds = current().classList.contains('fold');
+    if (travel) travel.hidden = !folds;
+    for (const e of [next, document.querySelector('#amount-now')!]) e.classList.toggle('fold', folds);
     compare();
   }
 
@@ -345,13 +371,19 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
   /** 상품 페이지를 옮겨 다녀도 적은 금액과 고른 조건을 잊지 않게 이 탭에만 적어 둔다 */
   function remember() {
     try {
-      sessionStorage.setItem('mine', JSON.stringify({ amount: principal / 10_000, chips: chipBoxes.filter((c) => c.checked).map((c) => c.value) }));
+      sessionStorage.setItem('mine', JSON.stringify({ amount: principal / 10_000, chips: chipBoxes.filter((c) => c.checked).map((c) => c.value), seen: root.classList.contains('seen') }));
     } catch {} // 저장을 막아 둔 브라우저에서는 그냥 넘어간다
+  }
+  /** 접어 둔 영수증을 펼친다. 이 탭에서는 다시 접지 않는다 */
+  function reveal() {
+    root.classList.add('seen');
+    remember();
   }
   function recall() {
     try {
       const mine = JSON.parse(sessionStorage.getItem('mine') ?? 'null');
       if (!mine) return;
+      if (mine.seen) root.classList.add('seen');
       amount.value = Number(mine.amount).toLocaleString('ko-KR');
       for (const box of chipBoxes) box.checked = mine.chips.includes(box.value);
     } catch {}
@@ -401,6 +433,7 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
     const ok = Number.isInteger(man) && man >= 1 && man <= 1_000_000;
     error.hidden = ok;
     amount.setAttribute('aria-invalid', String(!ok));
+    if (goMorning) goMorning.disabled = !ok;
     if (!ok) return;
     principal = man * 10_000;
     document.querySelector('#amount-used')!.textContent = amountText(principal);
@@ -422,6 +455,26 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
     compare();
   }
 
+  if (goMorning) {
+    const openMorning = setUpMorning((why) => {
+      reveal();
+      if (!why) return;
+      const title = current().querySelector<HTMLElement>('h2')!;
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+      title.scrollIntoView();
+    });
+    goMorning.addEventListener('click', () => {
+      const { case: kind, ai, official, months, limit } = current().dataset;
+      openMorning({
+        put: `${current().querySelector('h2')!.textContent!.replace(/\s+/g, ' ').trim()} · ${amountText(principal)}`,
+        date: longDate(maturityDate(localDate(new Date()), Number(months))),
+        ...morning({ kind: kind as Case, ai: Number(ai), official: Number(official), months: Number(months), limit: limit ? Number(limit) : null, principal }),
+      });
+    });
+    document.querySelector('#show-rates')!.addEventListener('click', reveal);
+  }
+
   for (const box of chipBoxes)
     box.addEventListener('change', () => {
       compare();
@@ -435,6 +488,7 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
     link.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
+      reveal();
       open(link.dataset.show!);
       select.scrollIntoView({ block: 'center' });
     });
@@ -448,7 +502,14 @@ const firstRows = firstMine ? offerRows(firstMine, offers[firstMonths], [], PRIN
   /** 주소 뒤에 AI 이름이 있으면 그 답을, 없으면 첫 답을 보여 준다 */
   const showFromUrl = () => show((articles.find((a) => a.dataset.url === location.pathname + location.hash) ?? articles[0]).id);
   window.addEventListener('hashchange', showFromUrl);
+  // 뒤로 와서 옛 화면이 그대로 살아나면, 다른 페이지에서 바꾼 금액과 조건을 다시 읽는다
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    recall();
+    calculate();
+  });
   recall();
   showFromUrl();
   calculate();
+  root.dataset.ready = '';
 </script>
