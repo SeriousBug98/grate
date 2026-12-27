@@ -11,13 +11,13 @@ export function setUpNextStep(): (state: State) => void {
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const select = $<HTMLSelectElement>('step-offer');
   const start = $<HTMLInputElement>('start');
-  let state: State;
+  let state: State | undefined;
   let event: Event | null = null;
 
-  const chosen = () => state.offers.find((o) => o.id === select.value)!;
+  const chosen = () => state!.offers.find((o) => o.id === select.value)!;
 
   function render() {
-    const { chips, principal, months } = state;
+    const { chips, principal, months } = state!;
     const o = chosen();
     $('ask').textContent = askText(o, chips, principal, months, $('step').dataset.month!);
     $('copied').textContent = '';
@@ -60,9 +60,9 @@ export function setUpNextStep(): (state: State) => void {
   });
 
   return (next) => {
+    // 조건이나 금액만 바뀌었으면 고른 예금을 그대로 두고, 상품(첫 줄)이 바뀌었으면 새 상품으로 되돌린다
+    const before = state?.offers[0].id === next.offers[0].id ? select.value : '';
     state = next;
-    // 조건을 바꿔도 고른 예금이 목록에 남아 있으면 그대로 둔다
-    const before = select.value;
     select.replaceChildren(...next.offers.map((o) => new Option(`${o.company} ${o.name}`, o.id)));
     if (next.offers.some((o) => o.id === before)) select.value = before;
     render();

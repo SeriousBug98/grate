@@ -6,13 +6,15 @@ import { amountText, pct } from './screen.ts';
 export function askText(o: Offer, chips: Chip[], principal: number, months: number, officialMonth: string): string {
   const bonuses = applied(o, chips);
   const rate = rateFor(o, chips);
+  const sum = bonuses.map((b) => `${b.chip} +${b.pct.toFixed(2)}%p`).join(', ');
+  const capped = Math.round((o.base + bonuses.reduce((n, b) => n + b.pct, 0)) * 100) > Math.round(o.max * 100);
   const over = o.limit !== null && principal > o.limit;
   const questions = [
     bonuses.length
-      ? `기본금리 연 ${pct(o.base)}에 ${bonuses.map((b) => `${b.chip} +${b.pct.toFixed(2)}%p`).join(', ')}를 더해 연 ${pct(rate)}가 맞나요? 제가 그 조건에 해당하는지도 확인해 주세요.`
+      ? `기본금리 연 ${pct(o.base)}에 ${sum}를 ${capped ? `더하면 최고금리인 연 ${pct(rate)}까지만 받는 게` : `더해 연 ${pct(rate)}가`} 맞나요? 제가 그 조건에 해당하는지도 확인해 주세요.`
       : `지금 가입하면 연 ${pct(rate)}가 맞나요?`,
     rate < o.max && `최고금리 연 ${pct(o.max)}를 받으려면 어떤 조건을 채워야 하고, 조건마다 금리가 얼마씩 올라가나요?`,
-    o.members && `가입 대상이 "${o.members}"인데, 제가 가입할 수 있나요?`,
+    o.members !== null && `${o.members ? `가입 대상이 "${o.members}"인데` : '가입 대상에 제한이 있다고 되어 있는데'}, 제가 가입할 수 있나요?`,
     over && `한 사람이 ${amountText(o.limit!)}까지만 넣을 수 있나요?`,
     '만기 전에 해지하면 금리가 얼마인가요?',
     '만기가 지난 뒤에 그대로 두면 금리가 얼마인가요?',

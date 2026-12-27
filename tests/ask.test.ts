@@ -37,6 +37,17 @@ describe('askText', () => {
     expect(ask(o)).toContain('500만 원까지만 넣을 수 있나요?');
     expect(ask(o, [], 5_000_000)).not.toContain('까지만');
   });
+  it('조건을 더한 금리가 최고금리를 넘으면 최고금리까지만 받는지 묻는다', () => {
+    const text = ask(offer({ max: 1.3, bonuses: [first, online] }), ['첫 거래', '비대면 가입']);
+    expect(text).toContain('비대면 가입 +0.10%p를 더하면');
+    expect(text).toContain('최고금리인 연 1.30%까지만');
+    expect(ask(offer({ max: 1.4, bonuses: [first, online] }), ['첫 거래', '비대면 가입'])).not.toContain('까지만');
+  });
+  it('가입 대상에 제한이 있는데 공시에 내용이 비어 있으면 빈 줄을 남기지 않고 가입할 수 있는지 묻는다', () => {
+    const text = ask(offer({ members: '' }));
+    expect(text).toContain('가입 대상에 제한이 있다고 되어 있는데, 제가 가입할 수 있나요?');
+    expect(text).not.toMatch(/^\d+\. *$/m);
+  });
   it('질문에 1번부터 차례로 번호를 붙인다', () => {
     const numbers = [...ask(offer({ max: 1.6, bonuses: null, members: 'x' })).matchAll(/^(\d+)\. /gm)].map((m) => Number(m[1]));
     expect(numbers).toEqual(numbers.map((_, i) => i + 1));
