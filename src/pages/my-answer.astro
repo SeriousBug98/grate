@@ -1,0 +1,164 @@
+---
+// 내가 받은 AI 답을 붙여 넣으면 지금 공시와 견줘 보여 주는 페이지. 움직임은 components/my-answer.ts에 있다
+import { extractItems } from '../../scripts/extract.ts';
+import Page from '../components/Page.astro';
+import { aiOf } from '../lib/address.ts';
+import { monthText } from '../lib/screen.ts';
+import { loadWeek } from '../lib/week.ts';
+
+const data = await loadWeek();
+const { judged, official, products, question } = data;
+const banks = [...official].map(([no, list]) => ({ no, name: list[0].company })).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+
+// 예시는 이번 주 답에서 이미 공개한 인용문으로 만든다. 다시 읽었을 때 상품이 가장 많이 나오는 AI의 것을 쓴다
+const [example] = [...new Set(judged.map(({ item }) => item.model))]
+  .map((model) => {
+    const text = [...new Set(judged.filter(({ item }) => item.model === model).map(({ item }) => item.quote))].join('\n');
+    const found = extractItems({ model_id: model, response_text: text, citations: [] }).filter((i) => i.product && i.type !== '기타').length;
+    return { ai: aiOf(model).name, text, found };
+  })
+  .sort((a, b) => b.found - a.found);
+const json = JSON.stringify({ banks, example: { ai: example.ai, text: example.text } }).replace(/</g, '\\u003c');
+const officialMonth = monthText(products[0].month);
+---
+
+<Page
+  title="AI에게 받은 답, 지금 공시와 맞춰 보기 | 그 금리"
+  description="ChatGPT나 Gemini에게 받은 예금·적금 추천을 붙여 넣으면, 답에 나온 금리를 금융감독원 공시와 나란히 놓고 세후 이자 차이를 보여 줍니다."
+  data={data}
+  tab="mine"
+>
+  <h1 id="title" tabindex="-1">AI에게 받은 답, 지금 공시와 맞춰 보세요</h1>
+  <p class="notice no-script">이 브라우저에서는 붙여 넣은 답을 읽을 수 없어요. <a href="/">이번 주 AI 답을 맞춰 본 결과</a>는 볼 수 있어요.</p>
+
+  <section id="paste" class="paste needs-js">
+    <textarea id="answer" aria-label="AI에게 받은 답" autocomplete="off" placeholder="여기에 AI 답을 붙여 넣으세요. 은행, 상품, 금리가 적혀 있으면 돼요."></textarea>
+    <p class="note">붙여 넣은 글은 이 브라우저 밖으로 나가지 않아요.</p>
+    <p id="paste-note" class="error" role="alert"></p>
+    <div class="acts">
+      <button type="button" id="read">복사한 답 붙여 넣기</button>
+      <button type="button" id="example" class="plain">예시 답으로 해 보기</button>
+    </div>
+  </section>
+
+  <p id="loading" class="wait" role="status" hidden>공시를 받아 오는 중이에요.</p>
+  <section id="failed" class="wait" hidden>
+    <p>공시를 받지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. 붙여 넣은 글은 그대로 있어요.</p>
+    <button type="button" id="retry">다시 시도</button>
+    <button type="button" id="leave" class="plain">다른 답 붙여 넣기</button>
+  </section>
+
+  <section id="result" hidden>
+    <p id="from" class="note" hidden></p>
+    <div class="sum">
+      <p id="summary" role="status"></p>
+      <label class="field amount">
+        <span>넣을 금액</span>
+        <span class="money"><input id="amount" inputmode="numeric" autocomplete="off" value="1,000" aria-describedby="amount-error" />만 원</span>
+      </label>
+    </div>
+    <p id="amount-error" class="error" role="alert" hidden>1만 원부터 100억 원까지 숫자로 적어 주세요.</p>
+    <ul class="got" id="rows"></ul>
+    <div class="after">
+      <button type="button" id="add" class="plain">빠진 상품 직접 고르기</button>
+      <button type="button" id="again" class="plain">다른 답 붙여 넣기</button>
+    </div>
+    <p class="note">공시 기준 {officialMonth}, 가입 권유가 아니에요. <a href={question.url}>GenRank 질문 보기</a></p>
+  </section>
+
+  <form id="manual" class="manual" novalidate hidden>
+    <p id="manual-why" class="notice" hidden>붙여 넣은 글에서 은행과 금리가 함께 적힌 곳을 찾지 못했어요.</p>
+    <label class="field">
+      <span>은행</span>
+      <select id="bank" autocomplete="off">
+        <option value="">은행을 골라 주세요</option>
+        {banks.map(({ no, name }) => <option value={no}>{name}</option>)}
+      </select>
+    </label>
+    <label class="field">
+      <span>상품</span>
+      <select id="listed" autocomplete="off" disabled><option value="">은행을 먼저 골라 주세요</option></select>
+    </label>
+    <label class="field short">
+      <span>AI가 말한 금리</span>
+      <span class="money"><input id="rate" inputmode="decimal" autocomplete="off" />%</span>
+    </label>
+    <p id="manual-note" class="error" role="alert"></p>
+    <div class="acts">
+      <button type="submit">공시와 맞춰 보기</button>
+      <button type="button" id="back" class="plain">다른 답 붙여 넣기</button>
+    </div>
+  </form>
+
+  <template id="row-compared">
+    <li>
+      <details name="got">
+        <summary>
+          <span class="nm" data-f="name"></span>
+          <span class="note" data-f="listed"></span>
+          <span class="pair">
+            <span>내가 받은 답<strong data-f="ai"></strong></span>
+            <span><span data-f="official-label"></span><strong data-f="official"></strong></span>
+          </span>
+          <span class="res" data-f="result"></span>
+        </summary>
+        <div>
+          <div class="receipts">
+            <section class="receipt">
+              <h3>내가 받은 답</h3>
+              <p class="rate" data-f="ai"></p>
+              <p class="kind" data-f="ai-kind"></p>
+              <dl>
+                <div data-f="deposit"><dt>세후 이자</dt><dd data-f="ai-won"></dd></div>
+                <div><dt>자료 날짜</dt><dd data-f="as-of"></dd></div>
+              </dl>
+            </section>
+            <section class="receipt">
+              <h3>지금 공시</h3>
+              <p class="rate" data-f="official"></p>
+              <p class="kind" data-f="official-kind"></p>
+              <dl>
+                <div data-f="deposit"><dt>세후 이자</dt><dd data-f="official-won"></dd></div>
+                <div><dt>공시 기준</dt><dd>{officialMonth}</dd></div>
+              </dl>
+              <a href="https://finlife.fss.or.kr">금융감독원</a>
+            </section>
+          </div>
+          <p class="gap" data-f="gap"><span data-f="gap-start"></span> <strong data-f="gap-won"></strong> <span data-f="gap-end"></span></p>
+          <section class="why">
+            <h3 data-f="why-title"></h3>
+            <p data-f="why"></p>
+            <p class="note" data-f="note"></p>
+          </section>
+          <blockquote data-f="quote"></blockquote>
+          <p class="links"><a data-f="path">AI들이 이 상품을 어떻게 말해 왔는지 보기</a></p>
+          <button type="button" class="plain" data-f="repick">다른 상품으로 고르기</button>
+        </div>
+      </details>
+    </li>
+  </template>
+  <template id="row-ask">
+    <li class="ask-which">
+      <p class="nm" data-f="name"></p>
+      <p class="res" data-f="why"></p>
+      <div class="which" data-f="choices"></div>
+      <label class="field"><span>이 은행의 모든 상품</span><select data-f="all"></select></label>
+      <button type="button" class="plain" data-f="none">여기 없어요</button>
+    </li>
+  </template>
+  <template id="row-none">
+    <li class="ask-which">
+      <p class="nm" data-f="name"></p>
+      <p class="res" data-f="why"></p>
+      <button type="button" class="plain" data-f="repick">다른 상품으로 고르기</button>
+    </li>
+  </template>
+  <script type="application/json" id="my-answer-data" set:html={json} />
+</Page>
+
+<script>
+  import { setUpMyAnswer } from '../components/my-answer.ts';
+
+  setUpMyAnswer();
+  document.documentElement.dataset.ready = '';
+</script>

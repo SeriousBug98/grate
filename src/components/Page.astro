@@ -10,8 +10,10 @@ type Props = {
   data: Week;
   /** 이 페이지만의 공유 그림. 없으면 첫 화면의 그림을 쓴다 */
   image?: { path: string; alt: string };
+  /** 머리말 아래의 두 칸 가운데 지금 페이지. 없으면 칸을 보이지 않는다 */
+  tab?: 'week' | 'mine';
 };
-const { title, description, data, image = { path: '/og.png', alt: 'AI가 말한 금리와 지금 공시를 적은 영수증 두 장' } } = Astro.props;
+const { title, description, data, tab, image = { path: '/og.png', alt: 'AI가 말한 금리와 지금 공시를 적은 영수증 두 장' } } = Astro.props;
 const { week, question, products, checkedAt } = data;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 const checked = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', timeZone: 'Asia/Seoul' }).format(checkedAt);
@@ -52,10 +54,22 @@ const officialMonth = monthText(products[0].month);
       <a class="name" href="/">그 금리</a>
       <p class="edition">AI 답 {shortDate(week)} 주 · 공시 {checked} 확인</p>
     </header>
+    {
+      tab && (
+        <nav class="tabs" aria-label="맞춰 볼 답">
+          <a href="/" aria-current={tab === 'week' ? 'page' : undefined}>이번 주 AI 답</a>
+          <a href="/my-answer/" aria-current={tab === 'mine' ? 'page' : undefined}>내가 받은 답</a>
+        </nav>
+      )
+    }
     <p id="stale" class="notice" role="status" data-checked={checkedAt.toISOString()} data-week={week} hidden></p>
-    <noscript>
-      <p class="notice">자바스크립트가 꺼져 있어서 상품, 금액, 조건을 바꿀 수 없어요. 지금 보이는 이자는 1,000만 원으로 계산한 값이에요.</p>
-    </noscript>
+    {
+      tab !== 'mine' && (
+        <noscript>
+          <p class="notice">자바스크립트가 꺼져 있어서 상품, 금액, 조건을 바꿀 수 없어요. 지금 보이는 이자는 1,000만 원으로 계산한 값이에요.</p>
+        </noscript>
+      )
+    }
 
     <main>
       <slot />
@@ -65,7 +79,7 @@ const officialMonth = monthText(products[0].month);
       <p>출처: <a href={question.url}>GenRank.com</a> · <a href="https://finlife.fss.or.kr">금융감독원 금융상품 한눈에</a></p>
       <p>금융상품통합비교공시시스템(금융감독원) 금융회사 상품정보를 사용한 결과입니다. 공시 기준월은 {officialMonth}입니다.</p>
       <p>
-        AI 답은 <a href={question.url}>GenRank.com</a>이 {shortDate(week)} 주에 모은 것입니다. 세후 이자는 단리, 세율 15.4%로 계산했습니다.
+        {tab === 'mine' ? '예시로 쓴 AI 답' : 'AI 답'}은 <a href={question.url}>GenRank.com</a>이 {shortDate(week)} 주에 모은 것입니다. 세후 이자는 단리, 세율 15.4%로 계산했습니다.
       </p>
       <p>가입을 권유하는 글이 아닙니다. 가입 전에 금융회사에서 금리와 조건을 다시 확인하세요.</p>
     </footer>
