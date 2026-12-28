@@ -21,6 +21,7 @@
     "phone": "node scripts/check-phone.ts",
     "morning": "node scripts/check-morning.ts",
     "kept": "node scripts/check-kept.ts",
+    "my-answer": "node scripts/check-my-answer.ts",
     "phone:shots": "node scripts/make-phone-shots.ts"
   },
   "dependencies": {

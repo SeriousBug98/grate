@@ -28,6 +28,13 @@ describe('extractItems: 문장', () => {
     expect(item.quote).toBe(quote);
   });
 
+  it('"은행"을 빼고 부르는 이름도 은행으로 읽고, 카드 이름은 읽지 않는다', () => {
+    expect(run('SC제일 별빛예금 1.95%가 뒤를 잇습니다.')[0]).toMatchObject({ bank: 'SC제일', product: '별빛예금' });
+    expect(run('Sh수협 별빛예금은 연 1.95%입니다.')[0]).toMatchObject({ bank: 'Sh수협', product: '별빛예금' });
+    expect(run('KB국민은행 별빛예금은 연 1.95%입니다.')[0].bank).toBe('KB국민은행');
+    expect(run('KB국민카드 실적을 채우면 연 1.95%입니다.')).toEqual([]);
+  });
+
   it('기본인지 최고인지 적혀 있지 않으면 추측하지 않고 모름으로 둔다', () => {
     expect(run('다라은행 자유적금은 연 2.05%로 비교됩니다.')[0]).toMatchObject({
       type: '적금',
