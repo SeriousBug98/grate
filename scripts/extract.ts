@@ -20,7 +20,8 @@ export type Answer = { model_id: string; response_text: string; citations: Sourc
 type Entity = { bank: string; product: string | null; start: number; end: number };
 type Found = { pct: number; kind: Rate['kind']; at: number };
 
-const BANK = /[가-힣A-Za-z0-9]*(?:은행|뱅크|증권|신협|새마을금고|NH농협)(?!권|연합회|중앙회|별|들|명|업)/g;
+const BANK =
+  /[가-힣A-Za-z0-9]*(?:은행|뱅크|증권|신협|새마을금고|NH농협)(?!권|연합회|중앙회|별|들|명|업)|(?<![가-힣A-Za-z0-9])(?:SC제일|S[hH]수협|KB국민|IBK기업|KDB산업)(?![가-힣])/g;
 /** 특정 회사가 아닌 말 */
 const NOT_BANK = /^(?:(?:상호)?저축|시중|지방|지역|특수|대형|인터넷|인터넷전문|전문|전국|일반|주요|주거래|거래|타|각|국내|상위|해당|여러|다른|이|\d+대|\d*금융권?)?은행$|^(?:NH)?올원뱅크$|^(?:마이|비주얼|오픈)뱅크$|^증권$/;
 const PRODUCT_END = '(?:예금통장|예금|적금|예탁금|통장|발행어음)(?![가-힣]*(?:예금|적금|통장))';
