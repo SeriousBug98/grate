@@ -67,17 +67,9 @@ const firstTravels = !absent && shown[0].item.type === '예금';
     <span class="money"><input id="amount" inputmode="numeric" autocomplete="off" value="1,000" aria-describedby="amount-error" />만 원</span>
   </label>
   <p id="go" class="go" role="status" hidden><span></span> <a>고른 상품 보기</a></p>
-  <p id="amount-error" class="error" role="alert" hidden>1만 원부터 100억 원까지 숫자로 적어 주세요. <span id="amount-now" class={firstTravels ? 'fold' : undefined}>지금 보이는 이자는 <span id="amount-used">{amountText(PRINCIPAL)}</span>으로 계산한 값이에요.</span></p>
+  <p id="amount-error" class="error" role="alert" hidden>1만 원부터 100억 원까지 숫자로 적어 주세요. <span id="amount-now">지금 보이는 이자는 <span id="amount-used">{amountText(PRINCIPAL)}</span>으로 계산한 값이에요.</span></p>
 </form>
 
-{
-  !absent && (
-    <div class="travel" id="travel" hidden={!firstTravels}>
-      <button type="button" id="go-morning">만기일 아침으로 가 보기</button>
-      <button type="button" id="show-rates" class="plain">금리부터 보기</button>
-    </div>
-  )
-}
 {
   absent && (
     <article
@@ -193,7 +185,7 @@ const firstTravels = !absent && shown[0].item.type === '예금';
               </div>
             </dl>
             <a href={question.url}>GenRank 질문 보기</a>
-            {bankPage(item.bank) && <a href={bankPage(item.bank)}>GenRank {item.bank} 보기</a>}
+            {bankPage(item.bank) && <a href={bankPage(item.bank)}>GenRank {item.bank}</a>}
           </section>
           <section class="receipt">
             <h3>지금 공시</h3>
@@ -220,6 +212,13 @@ const firstTravels = !absent && shown[0].item.type === '예금';
             <span data-out="principal">{amountText(principal)}</span>을 {months}개월 넣{needsAll ? '고 우대조건을 모두 채우' : '으'}면 AI가 말한 것보다{' '}
             <strong data-out="gap">{won(Math.abs(aiWon - officialWon))}</strong> {officialWon < aiWon ? '적게' : '많이'} 받아요.
           </p>
+        )}
+
+        {n === 0 && (
+          <div class="travel" id="travel" hidden={!firstTravels}>
+            <button type="button" id="go-morning">만기일에 받을 이자 보기</button>
+            <button type="button" id="show-rates" class="plain">금리부터 보기</button>
+          </div>
         )}
 
         <section class={same ? 'why same' : 'why'}>
@@ -342,8 +341,8 @@ const firstTravels = !absent && shown[0].item.type === '예금';
     const folds = current().classList.contains('fold');
     if (travel) travel.hidden = !folds;
     // 결과를 본 자리에서 담을 수 있게, 보고 있는 상품의 영수증 아래로 옮긴다
-    current().querySelector('.why, .history')!.before(keepBox);
-    for (const e of [next, document.querySelector('#amount-now')!]) e.classList.toggle('fold', folds);
+    current().querySelector('.why, .history')!.before(...(travel ? [travel] : []), keepBox);
+    next.classList.toggle('fold', folds);
     compare();
   }
 
