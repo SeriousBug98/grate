@@ -12,8 +12,8 @@ export function byBank(products: Product[], pages: Set<string>): Map<string, Lis
   const banks = new Map<string, Listed[]>();
   for (const p of products) {
     const path = productPath(p);
-    // 화면에 쓰지 않는 우대조건 문장과 가입 대상은 내보내지 않는다
-    const listed = { ...p, conditions: '', members: '', path: pages.has(path) ? path : null };
+    // 화면에 쓰지 않는 우대조건 문장, 가입 대상, 가입하는 곳은 내보내지 않는다
+    const listed = { ...p, conditions: '', members: '', ways: [], path: pages.has(path) ? path : null };
     banks.set(p.finCoNo, [...(banks.get(p.finCoNo) ?? []), listed]);
   }
   return banks;

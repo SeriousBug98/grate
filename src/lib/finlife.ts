@@ -18,6 +18,8 @@ export type Product = {
   members: string;
   /** 누구나 가입할 수 있으면 false */
   restricted: boolean;
+  /** 가입하는 곳. 예: 영업점, 스마트폰 */
+  ways: string[];
   options: Option[];
 };
 export type Deps = { fetch: typeof fetch; sleep: (ms: number) => Promise<void>; apiKey: string };
@@ -52,6 +54,7 @@ export async function fetchProducts(deps: Deps): Promise<Product[]> {
             limit: b.max_limit ?? null,
             members: b.join_member ?? '',
             restricted: b.join_deny !== '1',
+            ways: (b.join_way ?? '').split(',').map((s: string) => s.trim()).filter(Boolean),
             options: result.optionList
               .filter((o: any) => o.fin_co_no === b.fin_co_no && o.fin_prdt_cd === b.fin_prdt_cd)
               .map((o: any) => ({

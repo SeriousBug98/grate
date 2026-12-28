@@ -48,6 +48,29 @@ function findBanks(text: string): { name: string; start: number; end: number }[]
     .map((m) => ({ name: m[0], start: m.index, end: m.index + m[0].length }));
 }
 
+/** "하늘·바다저축은행"처럼 묶어 줄여 쓴 이름 */
+const LISTED = /((?:[가-힣A-Za-z]+·)+)[가-힣A-Za-z]+?((?:저축)?은행)(?!중앙회)/g;
+/** "5대 시중은행(KB, 신한 등)" */
+const MAJOR = /시중\s?은행\**\s?\\?\(([^)]*)\)/g;
+const SHORT: Record<string, string> = { KB: 'KB국민은행', NH: 'NH농협은행' };
+const NOT_NAME = /^(?:(?:시중|지방|저축|특수|인터넷|인터넷전문)?(?:은행)?|은행연합회|금융권|기간|금액|예금|적금|예적금|정기예금|특판|증권|신협|상호금융|새마을금고|우체국)$/;
+
+/** 답에 적힌 은행 이름. 줄여 쓴 이름도 풀어서 한 번씩, 가나다순 */
+export function banksIn(text: string): string[] {
+  const names = findBanks(text).map((b) => b.name).filter((name) => name !== '뱅크');
+  const add = (list: string, end: string) => {
+    for (const part of list.split(/[·,/]/)) {
+      const name = part.replace(/[*\\]|\s등$/g, '').trim();
+      if (!/^[가-힣A-Za-z]+$/.test(name) || NOT_NAME.test(name)) continue;
+      names.push(SHORT[name.toUpperCase()] ?? (/(?:은행|뱅크)$/.test(name) ? name : name + end));
+    }
+  };
+  // "하나·웰컴저축·고려저축은행"처럼 섞여 있으면 앞의 이름은 저축은행이 아니다
+  for (const m of text.matchAll(LISTED)) add(m[1], /저축·/.test(m[1]) ? '은행' : m[2]);
+  for (const m of text.matchAll(MAJOR)) add(m[1], '은행');
+  return [...new Set(names)].sort((a, b) => a.localeCompare(b, 'ko'));
+}
+
 function productAfter(rest: string): { name: string; length: number } | null {
   const particle = rest.match(PARTICLE)?.[0] ?? '';
   const lead = particle + (rest.slice(particle.length).match(/^(?:_X\w+_\d+|[\s*:·'‘"“`(-])*(?:\d+개월\s)?/)?.[0] ?? '');
