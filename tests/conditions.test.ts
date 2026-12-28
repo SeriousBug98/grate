@@ -43,7 +43,4 @@ describe('readBonuses: 조건 나누기', () => {
     expect(read(text, 1, 1.3, 9)?.[0].pct).toBe(0.3);
     expect(read(text, 1, 1.2, 3)?.[0].pct).toBe(0.2);
   });
-  it('조건 원문을 함께 준다', () => {
-    expect(read('① 첫거래   고객 : 0.10%p', 1, 1.1)?.[0].text).toBe('첫거래 고객 : 0.10%p');
-  });
 });

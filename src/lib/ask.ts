@@ -1,12 +1,14 @@
 // 가입 전에 은행에 물어볼 글을 만든다. 공시에서 읽은 값은 단정하지 않고 맞는지 묻는다.
-import type { Chip } from './conditions.ts';
+import { CHIP_LABEL, type Chip } from './conditions.ts';
+import { fullName } from './address.ts';
 import { applied, rateFor, type Offer } from './offers.ts';
 import { amountText, pct } from './screen.ts';
 
+/** @param principal 맡길 금액(원). 안 적었으면 0 */
 export function askText(o: Offer, chips: Chip[], principal: number, months: number, officialMonth: string): string {
   const bonuses = applied(o, chips);
   const rate = rateFor(o, chips);
-  const sum = bonuses.map((b) => `${b.chip} +${b.pct.toFixed(2)}%p`).join(', ');
+  const sum = bonuses.map((b) => `${CHIP_LABEL[b.chip]} +${b.pct.toFixed(2)}%p`).join(', ');
   const capped = Math.round((o.base + bonuses.reduce((n, b) => n + b.pct, 0)) * 100) > Math.round(o.max * 100);
   const over = o.limit !== null && principal > o.limit;
   const questions = [
@@ -20,7 +22,7 @@ export function askText(o: Offer, chips: Chip[], principal: number, months: numb
     '만기가 지난 뒤에 그대로 두면 금리가 얼마인가요?',
   ].filter((q) => typeof q === 'string');
   return [
-    `${o.company} ${o.name} ${months}개월, ${amountText(principal)}을 맡기려고 해요.`,
+    `${fullName(o.company, o.name)} ${months}개월${principal ? `, ${amountText(principal)}을` : '에'} 맡기려고 해요.`,
     '',
     ...questions.map((q, n) => `${n + 1}. ${q}`),
     '',

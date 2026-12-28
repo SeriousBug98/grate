@@ -1,0 +1,33 @@
+---
+// AI가 말한 상품을 묶음마다, AI 말과 지금 공시를 나란히 보여 준다
+import type { SaidGroup } from '../lib/said.ts';
+import { pct } from '../lib/screen.ts';
+import { KIND } from '../lib/view.ts';
+
+type Props = { groups: SaidGroup[] };
+---
+
+<div class="ln hd"><span></span><span>AI 말</span><b>지금 공시</b></div>
+{
+  Astro.props.groups.map(({ title, products }) => (
+    <section>
+      <h3>{title}<span>{products.length}개</span></h3>
+      {products.map(({ name, path, lines, agreed }) => (
+        <div class="item">
+          {lines.map((l, n) => (
+            <div class="ln">
+              <span>
+                {n === 0 && (path ? <a href={path}>{name}</a> : <b>{name}</b>)}
+                {l.who.map(({ ai, kind }) => <small>{ai}: {KIND[kind]}</small>)}
+                {l.note && <small>{l.note}</small>}
+                {n === lines.length - 1 && agreed.length > 0 && <small>{agreed.join(', ')}: 공시와 같게 말했어요</small>}
+              </span>
+              <span class="v s">{pct(l.ai)}</span>
+              {l.official === null ? <span /> : <span class="v o">{pct(l.official)}</span>}
+            </div>
+          ))}
+        </div>
+      ))}
+    </section>
+  ))
+}

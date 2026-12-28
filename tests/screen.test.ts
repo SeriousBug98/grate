@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Option, Product } from '../src/lib/finlife.ts';
 import type { Judgement } from '../src/lib/judge.ts';
-import { amountText, explain, longDate, readable } from '../src/lib/screen.ts';
+import { amountText, conditionText, explain, longDate, readable } from '../src/lib/screen.ts';
 
 // 회사, 상품, 금리는 모두 가상 값이다
 const option = (base: number, max = base, months = 12): Option => ({ months, base, max, interest: '단리', saving: null });
@@ -67,5 +67,15 @@ describe('longDate', () => {
   it('연도까지 적고 앞의 0은 뺀다', () => {
     expect(longDate('2027-01-05')).toBe('2027년 1월 5일');
     expect(longDate('2027-11-20')).toBe('2027년 11월 20일');
+  });
+});
+
+describe('conditionText', () => {
+  it('"없음"만 적힌 우대조건은 보여 주지 않는다', () => {
+    for (const none of ['없음', '해당사항 없음', '우대조건\n없음', '- 없음', '-', '해당무', '우대사항없음', '']) expect([none, conditionText(none)]).toEqual([none, null]);
+  });
+  it('나머지는 줄을 살려 그대로 보여 준다', () => {
+    expect(conditionText(' 첫 거래 0.1%\r\n\n\n알림 동의 0.1% ')).toBe('첫 거래 0.1%\n알림 동의 0.1%');
+    expect(conditionText('창구전용상품')).toBe('창구전용상품');
   });
 });

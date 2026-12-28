@@ -5,10 +5,10 @@ import type { Offer } from '../src/lib/offers.ts';
 
 // 회사, 상품, 금리는 모두 가상 값이다
 const offer = (bank: string, name: string, base: number, over: Partial<Offer> = {}): Offer => ({
-  id: `${bank}-${name}`, bank, company: `${bank}은행`, name, base, max: base, bonuses: [], limit: null, members: null, path: null, ...over,
+  id: `${bank}-${name}`, bank, company: `${bank}은행`, name, base, max: base, bonuses: [], limit: null, members: null, path: '/', named: '이번 주에 안 나옴', ...over,
 });
-const first = (pct: number) => ({ chip: '첫 거래' as const, pct, text: '' });
-const online = (pct: number) => ({ chip: '비대면 가입' as const, pct, text: '' });
+const first = (pct: number) => ({ chip: '첫 거래' as const, pct });
+const online = (pct: number) => ({ chip: '비대면 가입' as const, pct });
 const names = (list: { offer: Offer }[]) => list.map((x) => x.offer.name);
 
 describe('bestByBank', () => {
