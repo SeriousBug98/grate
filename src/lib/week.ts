@@ -9,6 +9,7 @@ import { byWeek, summarize, type Said } from './history.ts';
 import { answerUrls, fullName, productPath } from './address.ts';
 import { currentOption, judge, pickOption, type Judgement } from './judge.ts';
 import { neededOffers, type Offer } from './offers.ts';
+import { byBank } from './official.ts';
 
 type Answers = { week: string; question: { slug: string; text: string; url: string }; items: Item[] };
 export type Judged = { item: Item; judgement: Judgement };
@@ -131,6 +132,8 @@ export async function loadWeek() {
     rows: compareRows(judged),
     tracked: [...tracked.values()],
     products,
+    /** 은행마다의 공시. 붙여 넣은 답과 견줄 때 쓴다 */
+    official: byBank(products.map((p) => ({ ...p, company: companyName(p.company), name: oneLine(p.name) })), new Set(tracked.keys())),
     offersFor,
     saidOf,
     historyOf: (key: Key) => summarize(saidOf(key)),
