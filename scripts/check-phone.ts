@@ -15,7 +15,8 @@ function inspect(tap: number) {
     // 주별 점은 줄 끝에 걸쳐 놓일 수 있다
     ...seen('body *').filter((e) => !e.closest('.track') && e.getBoundingClientRect().right > innerWidth + 1).map((e) => `화면 밖으로 넘침: ${name(e)}`),
     ...seen('h1, h2, button, dd, .rate, .said, .offer-rate, .slip strong, .last').filter((e) => getComputedStyle(e).display !== 'inline' && e.scrollWidth > e.clientWidth + 1).map((e) => `글자가 잘림: ${name(e)}`),
-    ...seen('button, select, input:not([type=checkbox]), .chips label, summary').filter((e) => e.getBoundingClientRect().height < tap).map((e) => `누르는 칸이 낮음: ${name(e)}`),
+    // 문장 속 링크는 빼고, 따로 놓인 링크만 본다
+    ...seen('button, select, input:not([type=checkbox]), .chips label, summary, a.name, .receipt > a, .slip a, #google, .tally li > a').filter((e) => e.getBoundingClientRect().height < tap).map((e) => `누르는 칸이 낮음: ${name(e)}`),
   ];
 }
 
@@ -28,13 +29,15 @@ try {
   await page.calm();
   for (const path of [...paths, '/404.html']) {
     await page.go(site.url + path);
-    await page.run('document.documentElement.classList.add("seen"); document.querySelectorAll("details").forEach((d) => (d.open = true))');
     const look = async (where: string) => {
       for (const width of WIDTHS) {
         await page.size(width, 800);
         for (const problem of await page.run<string[]>(`(${inspect})(${TAP})`)) problems.add(`${path} ${width}px ${where}${problem}`);
       }
     };
+    await page.run('document.querySelectorAll("details").forEach((d) => (d.open = true))');
+    await look('처음 ');
+    await page.run('document.documentElement.classList.add("seen")');
     await look('');
     // 만기일 아침은 버튼이 보이는 페이지에만 있다
     if (await page.run<boolean>('!!document.querySelector("#go-morning")?.getClientRects().length')) {

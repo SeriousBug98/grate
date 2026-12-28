@@ -1,7 +1,7 @@
 // 만기일 아침 화면이 열리고 닫히는지, 영수증이 제때 접히고 펼쳐지는지 확인한다: npm run build 다음에 npm run morning
 import { openChrome, serve } from './chrome.ts';
 
-type State = { open: boolean; slips: number; last: string; folded: boolean; travel: boolean; inHistory: boolean };
+type State = { open: boolean; slips: number; last: string; folded: boolean; ai: boolean; official: boolean; travel: boolean; inHistory: boolean };
 const site = await serve('dist');
 const page = await openChrome();
 const problems: string[] = [];
@@ -12,12 +12,15 @@ const wait = (ms: number) => page.run(`new Promise((r) => setTimeout(r, ${ms}))`
 const click = (selector: string) => page.run(`document.querySelector('${selector}').click()`);
 const state = () =>
   page.run<State>(`(() => {
-    const seen = (e) => !!e && e.getClientRects().length > 0;
+    const seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible';
+    const [ai, official] = document.querySelectorAll('main > article:not([hidden]) .receipt .rate');
     return {
       open: !!document.querySelector('#morning')?.open,
       slips: document.querySelectorAll('#morning .slip').length,
       last: document.querySelector('#morning .last')?.textContent ?? '',
-      folded: !seen(document.querySelector('main > article:not([hidden])')),
+      folded: !seen(document.querySelector('main > article:not([hidden]) .why')),
+      ai: seen(ai),
+      official: seen(official),
       travel: seen(document.querySelector('#travel')),
       inHistory: !!history.state?.morning,
     };
@@ -34,7 +37,7 @@ try {
 
   await fresh();
   let s = await state();
-  expect(s.folded && s.travel && !s.open, `처음에는 영수증이 접혀 있고 버튼이 보여야 함: ${JSON.stringify(s)}`);
+  expect(s.folded && s.ai && !s.official && s.travel && !s.open, `처음에는 AI가 말한 금리만 보이고 공시는 가려져 있어야 함: ${JSON.stringify(s)}`);
   await click('#go-morning');
   await wait(3500);
   s = await state();
@@ -48,7 +51,7 @@ try {
   await page.run('history.back()');
   await wait(400);
   s = await state();
-  expect(!s.open && !s.folded && !s.inHistory, `뒤로 가면 닫히고 영수증이 펼쳐져야 함: ${JSON.stringify(s)}`);
+  expect(!s.open && !s.folded && s.official && !s.inHistory, `뒤로 가면 닫히고 영수증이 펼쳐져야 함: ${JSON.stringify(s)}`);
 
   await fresh();
   await click('#go-morning');
@@ -69,7 +72,7 @@ try {
   await fresh();
   await click('#show-rates');
   s = await state();
-  expect(!s.folded && s.travel, `"금리부터 보기"는 영수증을 펼치고 버튼은 남겨야 함: ${JSON.stringify(s)}`);
+  expect(!s.folded && s.official && s.travel, `"금리부터 보기"는 영수증을 펼치고 버튼은 남겨야 함: ${JSON.stringify(s)}`);
   await page.go(site.url);
   s = await state();
   expect(!s.folded, '같은 탭에서 다시 열면 펼쳐져 있어야 함');
@@ -124,13 +127,13 @@ try {
   await fresh();
   await page.run(`(() => { const a = document.querySelector('#amount'); a.value = '0'; a.dispatchEvent(new Event('input')); })()`);
   const error = await page.run<string>(`document.querySelector('#amount-error').innerText`);
-  expect(error !== '' && !error.includes('지금 보이는 이자'), `이자가 접혀 있으면 보이는 이자를 말하지 않아야 함: ${error}`);
+  expect(error.includes('지금 보이는 이자는 1,000만 원'), `금액이 틀리면 보이는 이자가 얼마로 계산한 값인지 알려야 함: ${error}`);
 
   await page.block(['*/_astro/Compare*.js']);
   await fresh();
   await wait(100);
   s = await state();
-  expect(!s.folded && !s.travel, `스크립트 파일을 못 받으면 영수증이 보이고 버튼은 없어야 함: ${JSON.stringify(s)}`);
+  expect(!s.folded && s.official && !s.travel, `스크립트 파일을 못 받으면 영수증이 보이고 버튼은 없어야 함: ${JSON.stringify(s)}`);
   await page.block([]);
 
   await page.calm();
@@ -143,7 +146,7 @@ try {
   await page.scripts(false);
   await page.go(site.url);
   s = await state();
-  expect(!s.folded && !s.travel, `스크립트가 꺼지면 영수증이 보이고 버튼은 없어야 함: ${JSON.stringify(s)}`);
+  expect(!s.folded && s.official && !s.travel, `스크립트가 꺼지면 영수증이 보이고 버튼은 없어야 함: ${JSON.stringify(s)}`);
 } finally {
   await page.close();
   site.close();
