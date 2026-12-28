@@ -10,7 +10,7 @@ const page = (now: number, max: number, over: object = {}) =>
         err_msg: '정상',
         max_page_no: max,
         now_page_no: now,
-        baseList: [{ dcls_month: '202701', fin_co_no: '0000001', fin_prdt_cd: `P${now}`, kor_co_nm: '가나은행', fin_prdt_nm: `하늘예금${now}`, spcl_cnd: '없음', max_limit: 5000000, join_member: '개인', join_deny: '3' }],
+        baseList: [{ dcls_month: '202701', fin_co_no: '0000001', fin_prdt_cd: `P${now}`, kor_co_nm: '가나은행', fin_prdt_nm: `하늘예금${now}`, spcl_cnd: '없음', max_limit: 5000000, join_member: '개인', join_deny: '3', join_way: '영업점, 스마트폰' }],
         optionList: [
           { fin_co_no: '0000001', fin_prdt_cd: `P${now}`, save_trm: '12', intr_rate: 1.05, intr_rate2: 1.25, intr_rate_type_nm: '단리' },
           { fin_co_no: '0000002', fin_prdt_cd: `P${now}`, save_trm: '12', intr_rate: 9, intr_rate2: 9, intr_rate_type_nm: '단리' },
@@ -53,6 +53,7 @@ describe('fetchProducts', () => {
       limit: 5000000,
       members: '개인',
       restricted: true,
+      ways: ['영업점', '스마트폰'],
       options: [{ months: 12, base: 1.05, max: 1.25 }],
     });
   });
@@ -62,6 +63,11 @@ describe('fetchProducts', () => {
       page(1, 1, { optionList: [{ fin_co_no: '0000001', fin_prdt_cd: 'P1', save_trm: '6', intr_rate: null, intr_rate2: 1.1, intr_rate_type_nm: '단리' }] }),
     );
     expect((await fetchProducts(deps))[0].options).toMatchObject([{ months: 6, base: null, max: 1.1 }]);
+  });
+
+  it('가입 방법이 공시에 없으면 빈 배열로 둔다', async () => {
+    const { deps } = fake(() => page(1, 1, { baseList: [{ fin_co_no: '0000001', fin_prdt_cd: 'P1', kor_co_nm: '가나은행', fin_prdt_nm: '하늘예금' }] }));
+    expect((await fetchProducts(deps))[0].ways).toEqual([]);
   });
 
   it('오류 응답이면 이유와 함께 실패하고, 메시지에 키를 넣지 않는다', async () => {

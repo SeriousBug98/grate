@@ -15,6 +15,7 @@
     "test": "vitest run",
     "collect": "node scripts/collect-genrank.ts",
     "extract": "node scripts/extract-answers.ts",
+    "banks": "node scripts/name-banks.ts",
     "match": "node scripts/match-products.ts",
     "judge": "node scripts/judge-answers.ts",
     "og": "node scripts/make-og.ts",

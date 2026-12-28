@@ -12,6 +12,12 @@ const spell = (s: string) => s.toUpperCase().replace(/[A-Z]/g, (c) => LETTERS[c.
 const COMPANY: Record<string, string> = Object.fromEntries(
   [
     ['SC제일', '한국스탠다드차타드'],
+    ['SC', '한국스탠다드차타드'],
+    ['한국SC', '한국스탠다드차타드'],
+    ['iM', '아이엠뱅크'],
+    ['대구', '아이엠뱅크'],
+    ['DGB대구', '아이엠뱅크'],
+    ['JB전북', '전북'],
     ['KDB산업', '한국산업'],
     ['산업', '한국산업'],
     ['IBK기업', '중소기업'],
