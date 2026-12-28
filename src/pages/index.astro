@@ -1,103 +1,65 @@
 ---
-import Compare from '../components/Compare.astro';
-import Kept from '../components/Kept.astro';
-import Mentions from '../components/Mentions.astro';
+import Chips from '../components/Chips.astro';
 import Page from '../components/Page.astro';
-import { aiOf } from '../lib/address.ts';
-import { bankPage } from '../lib/bank-page.ts';
-import mentions from '../../data/condition-mentions.json';
-import { tallyKinds } from '../lib/kinds.ts';
-import { tallyMentions, type Mention } from '../lib/mentions.ts';
+import { atLeast, bestByBank } from '../lib/find.ts';
 import { pct } from '../lib/screen.ts';
-import { loadWeek, ORDER } from '../lib/week.ts';
+import { condition, headline, namedText } from '../lib/view.ts';
+import { loadWeek } from '../lib/week.ts';
 
 const data = await loadWeek();
-const { question, judged, rows: allRows } = data;
-const groups = ORDER.map((verdict) => ({ verdict, rows: allRows.filter((r) => r.j.verdict === verdict) })).filter(({ rows }) => rows.length);
-const kinds = tallyKinds(allRows.map(({ item, j }) => ({ model: item.model, rates: item.rates, verdict: j.verdict })));
-const tally = tallyMentions(mentions.items as Mention[]);
-
-const NOT_COMPARED = [
-  ['공시에서 못 찾음', '금감원 목록에 없는 상품이에요. 없는 상품이라는 뜻은 아니에요.'],
-  ['상품명 없음', 'AI가 은행 이름만 말해서 어느 상품인지 알 수 없어요.'],
-  ['예금 아님', '증권사 상품이라 은행 예금과 달라요.'],
-] as const;
+const { offers, start } = data.find;
+const list = bestByBank(offers, []);
+const [{ offer, rate }] = list;
+const banks = atLeast(list, start).length;
+// 첫 화면에는 어떤 조건에서든 가장 높은 예금 하나와 은행 수만 있으면 된다
 ---
 
 <Page
-  title="그 금리 — AI가 말한 예금 금리, 지금 공시와 맞춰 보세요"
-  description="AI가 추천한 예금·적금의 금리를 금융감독원 공시와 나란히 놓고, 왜 다른지와 세후 이자 차이를 보여 줍니다."
+  title="그 금리 — 내 조건으로 받을 수 있는 금리가 높은 예금 찾기"
+  description="은행과 저축은행의 12개월 예금을 지금 금융감독원 공시로 견줘, 내 조건으로 받을 수 있는 금리가 높은 곳을 찾아 줍니다."
   data={data}
-  tab="week"
+  current="find"
+  layout="home"
+  controls
 >
-  <h1>만기 된 예금, AI가 말한 금리로 옮기기 전에 확인하세요</h1>
-  <Kept data={data} />
-  <Compare data={data} shown={allRows} />
-
-  <section class="tally">
-    <h2>이번 주 AI 답을 모두 맞춰 봤어요</h2>
-    <p>"<a href={question.url}>{question.text}</a>"라고 AI 6곳에 물었을 때 금리와 함께 나온 답 {judged.length}개예요.</p>
-    {
-      kinds.unnamed.total > 0 && kinds.named.total > 0 && (
-        <div class="fact">
-          <p>
-            기본금리인지 최고금리인지 <strong>안 적은 답</strong>은 {kinds.unnamed.total}개 중 {kinds.unnamed.wrong}개가, <strong>적은 답</strong>은 {kinds.named.total}개 중{' '}
-            {kinds.named.wrong}개가 지금 공시와 달랐어요.
-          </p>
-          <p class="note">
-            이번 주 답 가운데 공시와 견줄 수 있는 {allRows.length}개만 셌어요.
-            {kinds.mostly && ` 안 적은 답 중 ${kinds.mostly.count}개가 ${aiOf(kinds.mostly.model).name}의 답이라, 적는 방식이 아니라 AI에 따른 차이일 수도 있어요.`}
-          </p>
-        </div>
-      )
-    }
-    {
-      groups.map(({ verdict, rows }) => (
-        <details>
-          <summary>
-            {verdict} <b>{rows.length}</b>
-          </summary>
-          <ul>
-            {rows.map(({ id, item, j, url }) => (
-              <li>
-                <a href={url} data-show={id}>
-                  {item.bank} {item.product}
-                </a>
-                <span class="note">
-                  {aiOf(item.model).name} {pct(j.ai.pct)} · 공시 {pct(j.official.pct)}
-                  {bankPage(item.bank) && <> · <a href={bankPage(item.bank)}>GenRank {item.bank}</a></>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      ))
-    }
-    {
-      NOT_COMPARED.map(([verdict, meaning]) => {
-        const rows = judged.filter((x) => x.judgement.verdict === verdict);
-        if (!rows.length) return null;
-        return (
-          <details>
-            <summary>
-              {verdict} <b>{rows.length}</b>
-            </summary>
-            <p class="note">{meaning}</p>
-            <ul>
-              {rows.map(({ item }) => (
-                <li>
-                  {item.bank} {item.product ?? ''}
-                  <span class="note">
-                    {aiOf(item.model).name} {item.rates.map((r) => pct(r.pct)).join(', ')}
-                    {bankPage(item.bank) && <> · <a href={bankPage(item.bank)}>GenRank {item.bank}</a></>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </details>
-        );
-      })
-    }
+  <div class="l"><h1 id="head" aria-live="polite">{headline(banks, start)}</h1></div>
+  <section class="r" aria-live="polite">
+    <p class="note">가장 높은 곳</p>
+    <div class="num"><p class="rate" id="rate" data-rate={rate}>{pct(rate)}</p></div>
+    <p class="who" id="who">{offer.company} {offer.name}</p>
+    <p class="note" id="cond">{condition(offer, [])}</p>
+    <p class="note" id="named">{namedText(offer.named, data.namedWeeks)}</p>
+    <Chips chips={['첫 거래']} label="처음 거래하는 은행도 괜찮아요" />
   </section>
-  <Mentions question={mentions.question} tally={tally} />
+  <div class="l acts">
+    <a class="go" id="open" href={offer.path}>이 예금 자세히 보기</a>
+    <a class="sub" id="all" href="/deposits/">{banks}곳 목록 보기</a>
+  </div>
+  <script type="application/json" id="offers" data-start={start} data-weeks={data.namedWeeks} set:html={JSON.stringify(offers).replace(/</g, '\\u003c')} />
 </Page>
+
+<script>
+  import { recall, roll, setUp } from '../components/mine.ts';
+  import { atLeast, bestByBank } from '../lib/find.ts';
+  import type { Offer } from '../lib/offers.ts';
+  import { condition, headline, namedText } from '../lib/view.ts';
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const { textContent, dataset } = $('offers');
+  const offers: Offer[] = JSON.parse(textContent!);
+
+  setUp(() => {
+    const { chips, want } = recall();
+    const list = bestByBank(offers, chips);
+    const [{ offer, rate }] = list;
+    const least = want ?? Number(dataset.start);
+    const banks = atLeast(list, least).length;
+    $('head').textContent = headline(banks, least);
+    roll($('rate'), rate);
+    $('who').textContent = `${offer.company} ${offer.name}`;
+    $('cond').textContent = condition(offer, chips);
+    $('named').textContent = namedText(offer.named, Number(dataset.weeks));
+    ($('open') as HTMLAnchorElement).href = offer.path;
+    $('all').textContent = banks ? `${banks}곳 목록 보기` : '목록 보기';
+  });
+</script>

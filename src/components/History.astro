@@ -1,6 +1,6 @@
 ---
 // AI가 한 상품의 금리를 주마다 몇 %로 말해 왔는지 보여 준다
-import { aiOf } from '../lib/address.ts';
+import { aiName } from '../lib/address.ts';
 import type { Option } from '../lib/finlife.ts';
 import type { History } from '../lib/history.ts';
 import { pct, rangeText, shortDate } from '../lib/screen.ts';
@@ -21,7 +21,7 @@ const at = (rate: number) => `${high === low ? 50 : 6 + (88 * (rate - low)) / (h
 ---
 
 <section class="history">
-  <h3>AI는 이 상품을 이렇게 말해 왔어요</h3>
+  <h2>AI가 말해 온 금리</h2>
   <p>
     {history.weeks.length === totalWeeks ? `${totalWeeks}주 내내` : `${history.weeks.length}주에 걸쳐`} AI 답 {history.answers}개에 나왔어요.
     {history.undated > 0 && ` 그중 ${history.undated}개에는 언제 자료인지 적혀 있지 않았어요.`}
@@ -42,7 +42,7 @@ const at = (rate: number) => `${high === low ? 50 : 6 + (88 * (rate - low)) / (h
             />
           ))}
         </span>
-        <span class="said">{rangeText(w.low, w.high)}</span>
+        <span class="range">{rangeText(w.low, w.high)}</span>
       </li>
     ))}
   </ol>
@@ -57,7 +57,7 @@ const at = (rate: number) => `${high === low ? 50 : 6 + (88 * (rate - low)) / (h
     <ul>
       {history.rows.map((r) => (
         <li>
-          {shortDate(r.week)} {aiOf(r.model).name}: {r.rates.map((x) => (x.kind === '모름' ? pct(x.pct) : `${x.kind} ${pct(x.pct)}`)).join(', ')}{' '}
+          {shortDate(r.week)} {aiName(r.model)}: {r.rates.map((x) => (x.kind === '모름' ? pct(x.pct) : `${x.kind} ${pct(x.pct)}`)).join(', ')}{' '}
           <span class="note">{r.asOf ? `"${r.asOf}"` : '자료 날짜 안 적힘'}</span>
         </li>
       ))}

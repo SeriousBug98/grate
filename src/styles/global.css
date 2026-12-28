@@ -1,523 +1,576 @@
+/* AI가 한 말은 검은 점선, 지금 공시는 빨간 실선. 둥근 것은 누를 수 있는 것이고, 고른 것은 검게 채운다 */
 :root {
-  --desk: #dfe8e2;
-  --paper: #fff;
-  --sheet: #f3f7f4;
-  --ink: #17231d;
-  --soft: #55645b;
-  --line: #b9c7be;
-  --bankbook: #1f5a41;
-  --pen: #c8231c;
-  color-scheme: light;
+  --ink: #1f1f1f;
+  --off: #c8291c;
+  --soft: #65625c;
+  --line: #dedcd6;
+  --ground: #fff;
+  --pad: 1.25rem;
 }
 * {
   box-sizing: border-box;
   margin: 0;
+  padding: 0;
+}
+[hidden] {
+  display: none !important;
 }
 body {
-  max-width: 34rem;
-  margin: 0 auto;
-  padding: 0 1rem 3rem;
-  background: var(--desk);
+  background: var(--ground);
   color: var(--ink);
-  font: 1rem/1.6 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  font: 400 1rem/1.5 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', sans-serif;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-html {
-  background: var(--desk);
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+ul,
+ol {
+  list-style: none;
 }
 a {
   color: inherit;
   text-underline-offset: 0.2em;
 }
 :focus-visible {
-  outline: 3px solid var(--bankbook);
-  outline-offset: 2px;
-}
-ul {
-  list-style: none;
-  padding: 0;
-}
-[hidden] {
-  display: none !important;
-}
-.note,
-.edition,
-footer {
-  font-size: 0.8125rem;
-  color: var(--soft);
+  outline: 3px solid var(--off);
+  outline-offset: 3px;
 }
 
-header {
+/* 머리말 */
+.top {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 0.375rem 0;
+  min-height: 3.75rem;
+  padding: 0.75rem var(--pad);
 }
-.name {
-  padding-block: 0.5625rem;
+.logo {
+  font-size: 1.25rem;
   font-weight: 800;
-  color: var(--bankbook);
+  line-height: 1.35;
+  letter-spacing: -0.03em;
   text-decoration: none;
   white-space: nowrap;
 }
-.edition {
-  text-align: right;
+.logo i {
+  font-style: normal;
+  border-bottom: 3px dotted;
 }
-h1 {
-  font-size: clamp(1.5rem, 6.6vw, 2rem);
-  line-height: 1.32;
+.logo b {
+  margin-left: 0.25rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+  border-bottom: 3px solid var(--off);
 }
-
-.notice {
-  margin-bottom: 1rem;
-  padding: 0.75rem 0.875rem;
-  background: var(--paper);
-  font-size: 0.875rem;
-}
-
-.pick {
-  display: grid;
-  grid-template-columns: 1fr 8.5rem;
-  gap: 0.75rem;
-  margin: 1.25rem 0 1.75rem;
-}
-.field > span:first-child {
-  display: block;
-  font-size: 0.8125rem;
-  color: var(--soft);
-}
-.field {
-  min-width: 0;
-}
-select,
-input {
-  width: 100%;
-  height: 2.75rem;
-  border: 0;
-  border-bottom: 2px solid var(--bankbook);
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 700;
-  text-overflow: ellipsis;
-}
-.money {
+nav {
   display: flex;
-  align-items: center;
-  gap: 0.375rem;
+  gap: 1rem;
+}
+nav a {
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 2.75rem;
+  text-decoration: none;
   white-space: nowrap;
 }
-.money input {
-  text-align: right;
-}
-.go {
-  grid-column: 1 / -1;
-  font-size: 0.875rem;
-}
-.error {
-  grid-column: 1 / -1;
-  color: var(--pen);
-  font-size: 0.875rem;
-}
-
-/* 스크립트가 켜졌을 때만 결과를 접어 둔다. 꺼져 있으면 모두 보인다 */
-.js:not(.seen) .fold:not(article),
-.js:not(.seen) article.fold > :not(.receipts, .travel),
-.js:not(.seen) article.fold .receipt :is(dl div + div, a + a),
-html:not(.js) .travel,
-html:not(.js) .keep,
-.seen #show-rates,
-html:not(.js) .needs-js,
-.js .no-script {
-  display: none;
-}
-/* 처음에는 AI가 말한 금리만 보여 주고, 지금 공시의 숫자는 빗금으로 가린다 */
-.js:not(.seen) article.fold .receipt + .receipt :is(.rate, .kind, dd) {
-  position: relative;
-  visibility: hidden;
-}
-.js:not(.seen) article.fold .receipt + .receipt :is(.rate, .kind, dd)::before {
-  content: '';
-  content: '' / '가려 둠';
-  position: absolute;
-  inset: 0.125rem auto 0.125rem 0;
-  width: 5.75rem;
-  max-width: 100%;
-  border-radius: 2px;
-  background: repeating-linear-gradient(115deg, var(--line) 0 5px, var(--desk) 5px 10px);
-  opacity: 0.8;
-  visibility: visible;
-}
-.js:not(.seen) article.fold .receipt + .receipt .rate::before {
-  inset-block: 0.375rem;
-  width: 100%;
-}
-.travel {
-  display: grid;
-  gap: 0.25rem;
-  margin-top: 1.25rem;
-}
-.keep {
-  margin-top: 0.5rem;
-}
-.keep button {
-  width: auto;
-  padding-inline: 0;
-}
-.kept {
-  margin: 1.25rem 0;
-  padding: 0.875rem;
-  background: var(--paper);
-}
-.kept h2 {
-  font-size: 1rem;
-}
-.kept li {
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--line);
-}
-.kept li + li {
-  padding-top: 0.5rem;
-}
-.kept .line {
-  font-size: 0.875rem;
-}
-.kept li > p:first-child {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+nav a[aria-current] {
+  color: var(--ink);
   font-weight: 700;
 }
-.kept button {
-  flex: none;
-  padding-inline: 0.5rem;
-  font-size: 0.875rem;
-}
-.kept .note {
-  margin-top: 0.625rem;
-}
-button.plain {
-  background: none;
-  color: var(--bankbook);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-button:disabled {
-  opacity: 0.45;
-  cursor: default;
+.notice {
+  padding: 0.75rem var(--pad);
+  border-block: 1px solid var(--line);
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
-/* 만기일 아침: 화면 전체를 덮는다 */
-.morning {
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  height: 100dvh;
-  max-height: none;
-  padding: 0;
-  border: 0;
-  background: #123527;
-  color: #eef5f0;
+/* 자리: l은 제목과 단추, r은 내용. 넓은 화면에서는 왼쪽과 오른쪽이 된다 */
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-content: start;
+  padding: 0 var(--pad) 1.5rem;
 }
-.morning > div {
-  display: flex;
-  flex-direction: column;
-  max-width: 34rem;
-  min-height: 100%;
-  margin: 0 auto;
-  padding: 2.5rem 1rem 1.25rem;
+.l {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-content: start;
 }
-.morning h2 {
-  font-size: 1.375rem;
-  font-weight: 800;
-  line-height: 1.3;
-  outline: none;
+.r {
+  min-width: 0;
+  container-type: inline-size;
 }
-.morning .put {
-  margin-top: 0.25rem;
-  font-weight: 600;
+.home {
+  min-height: calc(100svh - 3.75rem);
+  grid-template-rows: auto 1fr auto;
 }
-.slips > * {
-  /* 1.625rem 위에서 내려오므로, 내려앉을 자리까지 보이게 한다 */
-  scroll-margin-bottom: 2.25rem;
-}
-.slips {
+.stk {
   display: grid;
   gap: 0.625rem;
-  margin: 1.75rem 0;
 }
-.slip {
-  padding: 0.75rem 0.875rem 1.125rem;
-  background: var(--paper);
-  color: var(--ink);
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 10px 100%;
-}
-/* 링크 높이가 아래 여백을 대신한다 */
-.slip:has(a) {
-  padding-bottom: 0.625rem;
-}
-.slip b {
-  display: block;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-.slip strong {
-  margin-right: 0.5rem;
+
+h1 {
   font-size: 1.625rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-.slip .other {
-  color: var(--pen);
-}
-.slip span {
-  display: inline-block;
-  font-size: 0.8125rem;
-  color: var(--soft);
-}
-.slip a {
-  display: flex;
-  align-items: center;
-  width: fit-content;
-  min-height: 2.75rem;
-  font-size: 0.8125rem;
-}
-.last {
-  margin-top: 1rem;
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.4;
-}
-/* 이 화면에서 가장 큰 글자. 100억 원을 넣어도 320px에서 한 줄에 들어간다 */
-.last strong {
-  display: block;
-  color: #ffb4ac;
-  font-size: clamp(2.25rem, 12vw, 3.75rem);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.04em;
-}
-.morning button {
-  margin-top: auto;
-  background: #eef5f0;
-  color: #123527;
-}
-.morning :focus-visible {
-  outline-color: #fff;
-}
-.slip :focus-visible {
-  outline-color: var(--bankbook);
-}
-.fine {
-  margin-top: 0.75rem;
-  font-size: 0.8125rem;
-  color: #b9cfc2;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .morning[open] {
-    animation: dusk 0.45s;
-  }
-  .slip,
-  .last {
-    animation: arrive 0.42s cubic-bezier(0.2, 1.3, 0.4, 1);
-  }
-}
-@keyframes dusk {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(-1.625rem);
-  }
-}
-
-article h2 {
-  scroll-margin-top: 0.75rem;
-  font-size: 1.125rem;
-  line-height: 1.4;
-}
-.bank {
-  font-weight: 500;
-}
-.receipts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.625rem;
-  margin-top: 0.75rem;
-  filter: drop-shadow(0 1px 1px rgb(23 35 29 / 0.14));
-}
-.receipts.alone {
-  grid-template-columns: 1fr;
-}
-.receipt {
-  display: flex;
-  flex-direction: column;
-  padding: 1rem 0.875rem;
-  background: var(--paper);
-  /* 아래를 톱니로 뜯은 영수증 */
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 10px 100%;
-}
-.receipt h3 {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.4;
-}
-.rate {
-  align-self: flex-start;
-  margin-bottom: 0.25rem;
-  padding-bottom: 0.375rem;
-  font-size: clamp(1.875rem, 9.5vw, 2.75rem);
-  font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-}
-.kind {
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  color: var(--soft);
-}
-/* 빨간 펜: 공시와 다른 숫자에만 쓴다 */
-.pen {
-  color: var(--pen);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6C28 2 62 3 117 4C84 5 50 6 26 9' fill='none' stroke='%23c8231c' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
-    bottom / 100% 0.5rem no-repeat;
-}
-.receipt dl {
-  margin: 0.75rem 0;
-  padding-top: 0.625rem;
-  border-top: 1px dashed var(--line);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-}
-.receipt dl div + div {
-  margin-top: 0.375rem;
-}
-dt {
-  color: var(--soft);
-}
-dd {
-  margin: 0;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.receipt > a {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
-  font-size: 0.8125rem;
-  line-height: 1.4;
-}
-.receipt > dl + a {
-  margin-top: auto;
-}
-
-.why {
-  margin-top: 1.25rem;
-}
-.why h3,
-.step h2,
-.history h3 {
-  font-size: 1.125rem;
-  line-height: 1.4;
-}
-/* 결과 다음의 큰 덩어리: 다음에 할 일, 이번 주 통계 */
-.next > h2,
-.tally h2 {
-  font-size: 1.5rem;
-  font-weight: 800;
-  line-height: 1.35;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
-.why > p {
-  margin-top: 0.375rem;
-}
-.gap {
-  margin-top: 1rem;
+h2 {
   font-size: 1.125rem;
-  line-height: 1.5;
+  letter-spacing: -0.02em;
 }
-.gap strong {
-  color: var(--pen);
-  font-size: 1.875rem;
+.lead {
+  font-size: 1.125rem;
+}
+.note {
+  font-size: 0.9375rem;
+  color: var(--soft);
+}
+
+/* 가장 큰 것: 금리 하나. 밑줄은 숫자 폭에 맞춘다 */
+.num {
+  width: fit-content;
+  border-bottom: 6px solid var(--off);
+  padding-bottom: 0.5rem;
+}
+.rate {
+  margin-left: -0.045em;
+  color: var(--off);
+  font-size: 28.5vw;
   font-weight: 800;
-  line-height: 1.3;
-  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.98;
+  letter-spacing: -0.065em;
+  white-space: nowrap;
+}
+.who {
+  margin-top: 1rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+}
+.home .pick {
+  margin-top: 1.25rem;
+}
+.num + .note {
+  margin-top: 0.75rem;
+}
+.detail .chips {
+  margin-top: 1.5rem;
+}
+.most {
+  margin-top: 1rem;
+}
+
+/* 누르는 것 */
+.go,
+.sub {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 3.5rem;
+  border-radius: 99rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+.go {
+  background: var(--ink);
+  color: #fff;
+}
+.sub {
+  box-shadow: inset 0 0 0 2px;
+}
+.acts {
+  gap: 0.625rem;
+}
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.pick > * {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 99rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pick [aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+.lnk {
+  justify-self: start;
+  min-height: 2.75rem;
+  font-weight: 600;
+  line-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+/* 스크립트가 없으면 바꿀 수 없는 것은 감추고, 접어 둔 것은 모두 펼친다 */
+html:not(.js) :is(.chips, .home .pick, .want button, .lnk[data-more], .calc, .acts button) {
+  display: none;
+}
+.js .short .extra,
+#list:not(.short) [data-more] {
+  display: none;
+}
+
+/* 목록 */
+.want {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 3rem 3rem;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.75rem 0;
+  background: var(--ground);
+  border-bottom: 1px solid var(--line);
+}
+.want b {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+.want button {
+  height: 3rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  font-size: 1.5rem;
+  line-height: 1;
+  text-align: center;
+}
+.want [aria-disabled='true'] {
+  color: var(--soft);
+  border-color: var(--line);
+  cursor: default;
+}
+.why {
+  padding-top: 1rem;
+}
+.near {
+  padding-top: 1.25rem;
+}
+#list section {
+  padding-top: 1.25rem;
+}
+#list h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 3px solid var(--off);
+  color: var(--off);
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  letter-spacing: -0.04em;
+}
+#list h2 span,
+.cmp h3 span {
+  color: var(--soft);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+#list li + li {
+  border-top: 1px solid var(--line);
+}
+#list + .note {
+  padding-top: 1.25rem;
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 0.5rem;
+  gap: 1rem;
+  align-items: center;
+  min-height: 4rem;
+  padding: 0.75rem 0.25rem 0.75rem 0;
+  text-decoration: none;
+}
+.row::after,
+summary::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid;
+  border-width: 2px 2px 0 0;
+  rotate: 45deg;
+}
+.row b {
+  font-size: 1.0625rem;
+}
+.row small,
+.cmp small {
+  display: block;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+.row small.up {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* 상세: 금액 문장은 왼쪽 끝, 이자는 오른쪽 끝. 아래 표와 양 끝을 맞춘다 */
+.calc {
+  display: grid;
+  gap: 0.625rem;
+  margin: 1.75rem 0 1.25rem;
+}
+.amt {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+.amt input {
+  box-sizing: content-box;
+  width: 3.4em;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 99rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.amt input:focus {
+  outline: 0;
+  border-color: var(--off);
+  box-shadow: 0 0 0 1px var(--off);
+}
+.res {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 1rem;
+  font-size: 1.0625rem;
+}
+.won {
+  margin-left: auto;
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+@container (min-width: 33rem) {
+  .calc {
+    grid-template-columns: auto 1fr;
+    align-items: last baseline;
+  }
+  .calc .note {
+    grid-column: 1 / -1;
+  }
+  .res {
+    display: block;
+    text-align: right;
+  }
+  .won {
+    display: block;
+    font-size: 2.5rem;
+  }
+}
+.won.empty {
+  color: var(--soft);
+  font-size: 1.125rem;
+  letter-spacing: 0;
+}
+dl {
+  margin-top: 1.25rem;
+}
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+dl div:last-child {
+  border-bottom: 1px solid var(--line);
+}
+dt {
+  flex: none;
+}
+dd {
+  font-weight: 600;
+  text-align: right;
 }
 summary {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.625rem 0;
+  gap: 1rem;
+  min-height: 3rem;
+  padding: 0.5rem 0.25rem 0.5rem 0;
+  font-weight: 600;
   list-style: none;
   cursor: pointer;
 }
 summary::-webkit-details-marker {
   display: none;
 }
-summary::after,
-.got summary .nm::after {
-  content: '';
+summary::after {
   flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin: -0.25rem 0.25rem 0 0;
-  border: solid var(--bankbook);
-  border-width: 0 2px 2px 0;
-  rotate: 45deg;
+  rotate: 135deg;
 }
-[open] > summary::after,
-.got [open] > summary .nm::after {
-  margin-top: 0.25rem;
-  rotate: 225deg;
+[open] > summary::after {
+  rotate: -45deg;
 }
-.got summary::after {
-  content: none;
+.raw {
+  padding-bottom: 0.75rem;
+  font-size: 0.9375rem;
+  white-space: pre-line;
 }
-.why summary,
-.history summary {
-  font-size: 0.875rem;
-  color: var(--bankbook);
+.r > dl + details {
+  border-bottom: 1px solid var(--line);
+}
+.r > details + .note,
+.r > dl + .note {
+  margin-top: 0.75rem;
+}
+.day {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 0.625rem;
   font-weight: 600;
 }
-blockquote {
-  padding: 0.75rem 0.875rem;
-  background: rgb(255 255 255 / 0.55);
-  font-size: 0.9375rem;
-}
-.why details li,
-.history details li {
-  margin-top: 0.5rem;
-  font-size: 0.875rem;
+.day input {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  background: none;
+  border: 2px solid var(--ink);
+  border-radius: 99rem;
 }
 
-.history {
-  margin-top: 1.5rem;
-  padding-top: 1.25rem;
-  border-top: 2px solid var(--bankbook);
+/* AI 말과 지금 공시를 나란히 */
+.v {
+  border-bottom: 3px dotted;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
 }
-.history > p {
+.v.o {
+  color: var(--off);
+  border-bottom: 3px solid var(--off);
+}
+.ln {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4rem 4.75rem;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem 0;
+}
+.ln > :not(:first-child) {
+  justify-self: end;
+  text-align: right;
+}
+.ln.hd {
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.hd b {
+  color: var(--off);
+}
+.cmp h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 1.25rem;
+  border-bottom: 3px solid var(--ink);
+  font-size: 1.25rem;
+  line-height: 1.7;
+  letter-spacing: -0.025em;
+}
+.cmp .hd + section h3 {
+  padding-top: 0.25rem;
+}
+.item + .item {
+  border-top: 1px solid var(--line);
+}
+.item .ln + .ln {
+  padding-top: 0;
+}
+.item a {
+  display: inline-block;
+  font-weight: 700;
+}
+.more .ln:not(.hd) {
+  padding-bottom: 0.25rem;
+}
+.more .cmp > details {
+  border-bottom: 1px solid var(--line);
+}
+.more .cmp + .note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  padding-top: 0.5rem;
+  line-height: 2.75rem;
+}
+.more details :is(p, li, blockquote) {
+  font-size: 0.9375rem;
+}
+.more details[open] > :last-child,
+.tally details[open] > :last-child {
+  padding-bottom: 0.75rem;
+}
+blockquote {
+  margin: 0.625rem 0;
+  padding-left: 0.75rem;
+  border-left: 3px dotted var(--ink);
+}
+.others {
+  margin-top: 1.5rem;
+  border-block: 1px solid var(--line);
+}
+
+/* AI가 말해 온 금리 */
+.history,
+.tally {
+  margin-top: 2.5rem;
+}
+.more > .history:first-child {
+  margin-top: 0;
+}
+.history > p,
+.tally > p {
   margin-top: 0.375rem;
 }
 .strip {
-  margin: 0.75rem 0 0;
-  padding: 0;
-  list-style: none;
+  margin-top: 0.75rem;
 }
 .strip li {
   display: grid;
-  grid-template-columns: 4.25rem 1fr 5.5rem;
+  grid-template-columns: 4.25rem 1fr 6rem;
   align-items: center;
   height: 1.75rem;
   font-size: 0.8125rem;
@@ -526,14 +579,9 @@ blockquote {
 .week {
   color: var(--soft);
 }
-.said {
-  text-align: right;
+.range {
   font-weight: 600;
-}
-.strip li:last-child .week,
-.strip li:last-child .said {
-  color: var(--ink);
-  font-weight: 800;
+  text-align: right;
 }
 .track {
   position: relative;
@@ -546,23 +594,23 @@ blockquote {
   width: var(--size);
   height: var(--size);
   border-radius: 50%;
-  background: var(--bankbook);
+  background: var(--ink);
 }
 .dot.open {
-  background: var(--desk);
-  box-shadow: inset 0 0 0 2px var(--bankbook);
+  background: var(--ground);
+  box-shadow: inset 0 0 0 2px var(--ink);
 }
 .track .dot {
   position: absolute;
   top: 50%;
   translate: -50% -50%;
   /* 겹친 점이 구분되게 바탕색 테두리를 둔다 */
-  border: 2px solid var(--desk);
+  border: 2px solid var(--ground);
 }
 .now {
   width: 0;
   height: 1em;
-  border-left: 2px dashed var(--ink);
+  border-left: 2px solid var(--off);
 }
 .track .now {
   position: absolute;
@@ -574,7 +622,7 @@ blockquote {
   display: flex;
   flex-wrap: wrap;
   gap: 0.125rem 0.875rem;
-  margin: 0.625rem 0 0;
+  margin: 0.625rem 0;
   font-size: 0.8125rem;
 }
 .legend li {
@@ -582,389 +630,98 @@ blockquote {
   align-items: center;
   gap: 0.375rem;
 }
-
-.next {
-  margin: 2.5rem -1rem 0;
-  padding: 2rem 1rem 2.25rem;
-  background: var(--sheet);
-}
-.chips {
-  min-width: 0;
-  padding: 0;
-  border: 0;
-}
-.chips legend {
-  padding: 0;
-  font-size: 0.875rem;
-  color: var(--soft);
-}
-.chips label {
-  position: relative;
-  display: block;
-  margin-top: 0.5rem;
-}
-.chips input {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-.chips span {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  border: 1.5px solid var(--line);
-  border-radius: 0.5rem;
-  background: var(--paper);
-  font-weight: 600;
-  line-height: 1.5;
-}
-.chips span::before {
-  content: '';
-  flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  border: 1.5px solid var(--soft);
-  border-radius: 0.25rem;
-}
-.chips input:checked + span {
-  border-color: var(--bankbook);
-  color: var(--bankbook);
-}
-.chips input:checked + span::before {
-  border-color: var(--bankbook);
-  background: var(--bankbook) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
-}
-.chips input:focus-visible + span {
-  outline: 3px solid var(--bankbook);
-  outline-offset: 2px;
-}
-.next .mine {
-  padding-inline: 0.75rem;
-  background: var(--desk);
-  border-bottom: 0;
-}
-.notes {
-  grid-column: 1 / -1;
-}
-#offers {
-  margin-top: 0.625rem;
-}
-.next li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  column-gap: 0.75rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--line);
-}
-.where {
-  grid-column: 1 / -1;
-  font-size: 0.8125rem;
-  color: var(--soft);
-}
-.offer {
-  font-weight: 600;
-  line-height: 1.45;
-}
-.offer-rate {
-  text-align: right;
-  font-weight: 800;
-  line-height: 1.45;
-  font-variant-numeric: tabular-nums;
-}
-.offer-rate span {
-  display: block;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--bankbook);
-}
-.next > .note {
-  margin-top: 0.75rem;
-}
-
-.step {
-  margin-top: 2.5rem;
-}
-.step h3 {
-  margin-top: 1.75rem;
-  font-size: 1rem;
-}
-.step .field {
-  display: block;
-  margin-top: 0.75rem;
-}
-.step .start {
-  max-width: 12rem;
-}
-.ask {
-  margin: 0.75rem 0;
-  padding: 0.75rem 0.875rem;
-  background: var(--paper);
+.history details li,
+.tally li {
+  padding: 0.375rem 0;
   font-size: 0.9375rem;
-  white-space: pre-line;
-}
-#maturity {
-  margin: 0.625rem 0;
-}
-#google {
-  padding-block: 0.625rem;
-}
-#calendar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-}
-.step .note {
-  margin-top: 0.5rem;
-}
-button {
-  min-height: 2.75rem;
-  padding: 0.5rem 1.125rem;
-  border: 0;
-  border-radius: 1.5rem;
-  background: var(--bankbook);
-  color: #fff;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
 }
 
-.tally {
-  margin-top: 3rem;
-}
+/* AI 답이 우대조건을 어디까지 적었는지 */
 .tally > p {
-  margin: 0.25rem 0 0.75rem;
-}
-.fact {
-  margin-bottom: 1rem;
-  font-size: 1.125rem;
-}
-.fact .note {
-  margin-top: 0.25rem;
+  margin-bottom: 0.75rem;
 }
 .tally details {
   border-top: 1px solid var(--line);
 }
-.tally summary {
-  font-weight: 600;
-}
 .tally summary b {
   margin-left: auto;
   font-variant-numeric: tabular-nums;
-}
-.tally li > a {
-  display: block;
-  padding-block: 0.75rem 0.375rem;
-}
-.tally li {
-  padding: 0.375rem 0;
-  line-height: 1.45;
 }
 .tally li .note {
   display: block;
 }
 .tally q {
   quotes: none;
-  font-size: 0.9375rem;
-}
-.tally details > :last-child:not(summary) {
-  padding-bottom: 0.75rem;
 }
 
 footer {
-  margin-top: 2.5rem;
-  padding-top: 1rem;
+  display: grid;
+  gap: 0.375rem;
+  padding: 1.25rem var(--pad) 2rem;
   border-top: 1px solid var(--line);
-}
-footer p + p {
-  margin-top: 0.5rem;
-}
-.home {
-  margin-top: 3rem;
-}
-.absent {
-  margin-top: 0.375rem;
+  color: var(--soft);
+  font-size: 0.875rem;
 }
 
-/* 두 칸: 통장 색인처럼 고른 칸만 아래가 열려 있다 */
-.tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin-bottom: 1.25rem;
-}
-.tabs a {
-  display: grid;
-  place-items: center;
-  min-height: 2.75rem;
-  border-bottom: 2px solid var(--bankbook);
-  color: var(--soft);
-  font-weight: 600;
-  text-decoration: none;
-}
-.tabs a[aria-current] {
-  border: 2px solid var(--bankbook);
-  border-bottom: 0;
-  border-radius: 0.5rem 0.5rem 0 0;
-  color: var(--bankbook);
-  font-weight: 800;
-}
-
-/* 내가 받은 답 */
-#title {
-  outline: none;
-}
-textarea {
-  display: block;
-  width: 100%;
-  height: 11.5rem;
-  margin-top: 1.25rem;
-  padding: 0.875rem;
-  border: 0;
-  border-radius: 0;
-  background: var(--paper);
-  color: inherit;
-  font: inherit;
-  resize: vertical;
-}
-textarea::placeholder {
-  color: var(--soft);
-  opacity: 1;
-}
-.paste > p {
-  margin-top: 0.5rem;
-}
-.acts {
-  display: grid;
-  gap: 0.25rem;
-  margin-top: 0.875rem;
-}
-.wait {
-  display: grid;
-  gap: 0.875rem;
-  margin-top: 1.25rem;
-}
-#from {
-  margin-top: 0.5rem;
-}
-.sum {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 1.25rem 0 1rem;
-  font-weight: 700;
-  line-height: 1.45;
-}
-.sum .field {
-  flex: none;
-  width: 8.5rem;
-  font-weight: 400;
-}
-.got {
-  border-top: 2px solid var(--bankbook);
-}
-.got > li {
-  border-bottom: 1px solid var(--line);
-}
-.got summary,
-.ask-which {
-  display: block;
-  padding: 0.875rem 0;
-  list-style: none;
-}
-.got summary > span {
-  display: block;
-}
-.got .nm {
-  font-weight: 700;
-  line-height: 1.45;
-}
-.got summary .nm {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-.got summary .nm::after {
-  margin-top: 0.45rem;
-}
-.got [open] > summary .nm::after {
-  margin-top: 0.7rem;
-}
-.got summary .pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.625rem;
-  margin-top: 0.25rem;
-  font-size: 0.8125rem;
-  color: var(--soft);
-}
-.pair strong {
-  display: block;
-  width: fit-content;
-  padding-bottom: 0.25rem;
-  font-size: 1.5rem;
-  font-weight: 800;
-  line-height: 1.35;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.pair strong:not(.pen) {
-  color: var(--ink);
-}
-.got .res {
-  font-size: 0.9375rem;
-}
-.got [open] > summary .pair,
-.got [open] > summary .res {
-  display: none;
-}
-.got details > div {
-  padding-bottom: 1.25rem;
-}
-.got .receipts {
-  margin-top: 0;
-}
-.got blockquote,
-.links {
-  margin-top: 1rem;
-}
-.which {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0.625rem 0;
-}
-.which button {
-  border: 1.5px solid var(--bankbook);
-  border-radius: 0.5rem;
-  background: transparent;
-  color: var(--bankbook);
-  line-height: 1.4;
-  text-align: left;
-}
-.after {
-  display: grid;
-  justify-items: start;
-  margin: 1rem 0 0.5rem;
-}
-.after button,
-.got button.plain {
-  padding-inline: 0;
-}
-.manual {
-  display: grid;
-  gap: 1rem;
-  margin-top: 1.25rem;
-}
-.manual .notice {
-  margin: 0;
-}
-.manual .short {
-  width: 9rem;
-}
-.manual .money input {
-  text-align: left;
+@media (min-width: 56rem) {
+  :root {
+    --pad: max(2.5rem, calc((100vw - 72rem) / 2));
+  }
+  h1 {
+    font-size: 2.5rem;
+  }
+  nav {
+    gap: 2rem;
+  }
+  nav a {
+    font-size: 1.0625rem;
+  }
+  .top {
+    min-height: 5rem;
+  }
+  main {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 4rem;
+    padding-top: 2.5rem;
+    padding-bottom: 4rem;
+  }
+  .l {
+    grid-column: 1;
+    gap: 1.5rem;
+  }
+  .l.acts {
+    gap: 0.625rem;
+  }
+  .r {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .r.more {
+    grid-row: 3;
+    padding-top: 1.5rem;
+  }
+  .home {
+    min-height: 34rem;
+    grid-template-rows: auto 1fr;
+  }
+  .rate {
+    font-size: min(15.5vw, 12.8rem);
+  }
+  .who {
+    font-size: 1.75rem;
+  }
+  .side {
+    position: sticky;
+    top: 2rem;
+    align-self: start;
+  }
+  .want {
+    position: static;
+  }
+  .go,
+  .sub,
+  #when {
+    max-width: 24rem;
+  }
 }

@@ -11,14 +11,21 @@ type Props = {
   data: Week;
   /** 이 페이지만의 공유 그림. 없으면 첫 화면의 그림을 쓴다 */
   image?: { path: string; alt: string };
-  /** 머리말 아래의 두 칸 가운데 지금 페이지. 없으면 칸을 보이지 않는다 */
-  tab?: 'week' | 'mine';
+  /** 메뉴에서 지금 페이지 */
+  current?: 'find' | 'ai';
+  /** main에 붙이는 이름. 첫 화면은 단추를 화면 아래에 둔다 */
+  layout?: 'home' | 'detail';
+  /** 조건이나 금액을 바꿀 수 있는 페이지인지 */
+  controls?: boolean;
 };
-const { title, description, data, tab, image = { path: '/og.png', alt: 'AI가 말한 금리와 지금 공시를 적은 영수증 두 장' } } = Astro.props;
+const { title, description, data, current, layout, controls, image = { path: '/og.png', alt: '그 금리. 내 조건으로 받을 수 있는 금리가 높은 예금 찾기' } } = Astro.props;
 const { week, question, products, checkedAt } = data;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 const checked = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', timeZone: 'Asia/Seoul' }).format(checkedAt);
-const officialMonth = monthText(products[0].month);
+const MENU = [
+  ['find', '/', '예금 찾기'],
+  ['ai', '/ai/', 'AI가 말한 예금'],
+] as const;
 ---
 
 <html lang="ko">
@@ -27,12 +34,8 @@ const officialMonth = monthText(products[0].month);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script is:inline>
-      // 접을 곳이 잠깐 보였다 사라지지 않게, 화면을 그리기 전에 표시한다
+      // 접어 둘 줄이 잠깐 보였다 사라지지 않게, 화면을 그리기 전에 표시한다. 스크립트를 받지 못했으면 다시 모두 펼친다
       document.documentElement.classList.add('js');
-      try {
-        if (JSON.parse(sessionStorage.getItem('mine')).seen) document.documentElement.classList.add('seen');
-      } catch {}
-      // 비교하는 스크립트를 받지 못했으면 접어 둔 것을 모두 보여 준다
       addEventListener('load', () => 'ready' in document.documentElement.dataset || document.documentElement.classList.remove('js'));
     </script>
     <title>{title}</title>
@@ -51,37 +54,30 @@ const officialMonth = monthText(products[0].month);
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <header>
-      <a class="name" href="/">그 금리</a>
-      <p class="edition">AI 답 {shortDate(week)} 주 · 공시 {checked} 확인</p>
+    <header class="top">
+      <a class="logo" href="/" aria-label="그 금리, 첫 화면"><i>그</i><b>금리</b></a>
+      <nav aria-label="메뉴">
+        {MENU.map(([id, href, text]) => <a href={href} aria-current={current === id ? 'page' : undefined}>{text}</a>)}
+      </nav>
     </header>
-    {
-      tab && (
-        <nav class="tabs" aria-label="맞춰 볼 답">
-          <a href="/" aria-current={tab === 'week' ? 'page' : undefined}>이번 주 AI 답</a>
-          <a href="/my-answer/" aria-current={tab === 'mine' ? 'page' : undefined}>내가 받은 답</a>
-        </nav>
-      )
-    }
     <p id="stale" class="notice" role="status" data-checked={checkedAt.toISOString()} data-week={week} hidden></p>
     {
-      tab !== 'mine' && (
+      controls && (
         <noscript>
-          <p class="notice">자바스크립트가 꺼져 있어서 상품, 금액, 조건을 바꿀 수 없어요. 지금 보이는 이자는 1,000만 원으로 계산한 값이에요.</p>
+          <p class="notice">자바스크립트가 꺼져 있어서 조건과 금액을 바꿀 수 없어요. 조건 없이 받는 금리로 보여 드려요.</p>
         </noscript>
       )
     }
 
-    <main>
+    <main class={layout}>
       <slot />
     </main>
 
     <footer>
-      <p>출처: <a href={question.url}>GenRank.com</a> · <a href="https://finlife.fss.or.kr">금융감독원 금융상품 한눈에</a></p>
-      <p>금융상품통합비교공시시스템(금융감독원) 금융회사 상품정보를 사용한 결과입니다. 공시 기준월은 {officialMonth}입니다.</p>
       <p>
-        {tab === 'mine' ? '예시로 쓴 AI 답' : 'AI 답'}은 <a href={question.url}>GenRank.com</a>이 {shortDate(week)} 주에 모은 것입니다. 세후 이자는 단리, 세율 15.4%로 계산했습니다.
+        금융상품통합비교공시시스템(<a href="https://finlife.fss.or.kr">금융감독원</a>) 금융회사 상품정보를 사용한 결과입니다. 공시 기준월은 {monthText(products[0].month)}이고, {checked}에 확인했습니다.
       </p>
+      <p>AI 답 출처: <a href={question.url}>GenRank.com</a>, {shortDate(week)} 주. 세후 이자는 단리, 세율 15.4%로 계산했습니다.</p>
       <p>가입을 권유하는 글이 아닙니다. 가입 전에 금융회사에서 금리와 조건을 다시 확인하세요.</p>
     </footer>
   </body>

@@ -1,6 +1,6 @@
 ---
 // AI 답마다 우대조건을 어디까지 적었는지
-import { aiOf } from '../lib/address.ts';
+import { aiName } from '../lib/address.ts';
 import type { Mention, tallyMentions } from '../lib/mentions.ts';
 import { readable, shortDate } from '../lib/screen.ts';
 
@@ -33,7 +33,7 @@ const MEANING: Record<Mention['said'], string> = {
           {items.map(({ week, model, quote, note }) => (
             <li>
               <span class="note">
-                {shortDate(week)} 주 {aiOf(model).name}
+                {shortDate(week)} 주 {aiName(model)}
               </span>
               {quote && <q>{readable(quote)}</q>}
               {note && <span class="note">{note}</span>}

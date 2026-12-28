@@ -1,15 +1,15 @@
 // 공시의 우대조건 문장에서 칩에 해당하는 조건의 금리를 읽는다.
 // 숫자가 공시 최고금리와 맞을 때만 쓰고, 맞지 않으면 추측하지 않는다(null).
 
-export const CHIPS = ['첫 거래', '마케팅 동의', '비대면 가입'] as const;
+export const CHIPS = ['첫 거래', '비대면 가입', '마케팅 동의'] as const;
 export type Chip = (typeof CHIPS)[number];
 /** 버튼에 보이는 말. 계산에는 CHIPS의 이름을 쓴다 */
 export const CHIP_LABEL: Record<Chip, string> = {
-  '첫 거래': '처음 거래하는 은행이에요',
-  '마케팅 동의': '마케팅 알림에 동의할게요',
-  '비대면 가입': '앱이나 인터넷으로 가입할게요',
+  '첫 거래': '처음 거래',
+  '비대면 가입': '앱으로 가입',
+  '마케팅 동의': '알림 동의',
 };
-export type Bonus = { chip: Chip; pct: number; text: string };
+export type Bonus = { chip: Chip; pct: number };
 
 const PCT = /(\d+(?:\.\d+)?)\s*%/;
 const NUMBERED = /^[\s\-*]*(?:[①-⑳]|\d+[.)]|[가-하]\.)\s*/;
@@ -43,7 +43,7 @@ export function readBonuses(conditions: string, option: { months: number; base: 
     all.push(cents(pct));
     const chip = MIXED.test(line) ? undefined : RULES.find(([, rule]) => rule.test(line))?.[0];
     if (chip && !bonuses.some((b) => b.chip === chip)) {
-      bonuses.push({ chip, pct, text: line.replace(NUMBERED, '').replace(/^[\s\-*]+/, '').replace(/\s+/g, ' ').trim() });
+      bonuses.push({ chip, pct });
     }
   }
   const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);

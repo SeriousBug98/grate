@@ -1,0 +1,43 @@
+---
+import mentions from '../../../data/condition-mentions.json';
+import Mentions from '../../components/Mentions.astro';
+import Page from '../../components/Page.astro';
+import Said from '../../components/Said.astro';
+import { tallyMentions, type Mention } from '../../lib/mentions.ts';
+import { shortDate } from '../../lib/screen.ts';
+import { loadWeek } from '../../lib/week.ts';
+
+const data = await loadWeek();
+const { deposits, others } = data.said;
+const total = (groups: typeof deposits) => groups.reduce((n, g) => n + g.products.length, 0);
+const wrong = deposits.find((g) => g.title === '금리가 달라요')?.products.length ?? 0;
+---
+
+<Page
+  title="이번 주 AI가 말한 예금과 지금 공시 | 그 금리"
+  description={`"${data.question.text}"라고 물었을 때 AI가 말한 예금과 적금의 금리를 지금 금융감독원 공시와 나란히 보여 줍니다.`}
+  data={data}
+  current="ai"
+>
+  <div class="l side">
+    <h1>
+      이번 주 AI가 말한 예금 {total(deposits)}개 중 {wrong ? `${wrong}개는 지금 공시와 다르게 말한 답이 있어요` : '지금 공시와 다르게 말한 답은 없어요'}
+    </h1>
+    <p class="note">"{data.question.text}"라고 물었을 때 나온 예금이에요. {shortDate(data.week)} 주의 답이에요. <a href={data.question.url}>GenRank 질문 보기</a></p>
+    <a class="go" href="/">받을 수 있는 금리로 찾기</a>
+  </div>
+  <div class="r cmp">
+    <Said groups={deposits} />
+    {total(others) > 0 && (
+      <details class="others">
+        <summary>적금과 그 밖의 상품 {total(others)}개</summary>
+        <Said groups={others} />
+      </details>
+    )}
+    <Mentions question={mentions.question} tally={tallyMentions(mentions.items as Mention[])} />
+  </div>
+</Page>
+
+<script>
+  document.documentElement.dataset.ready = '';
+</script>

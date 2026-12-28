@@ -54,3 +54,9 @@ export function readable(quote: string): string {
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+/** 공시의 우대조건 문장. "없음"만 적혀 있으면 null */
+export function conditionText(raw: string): string | null {
+  const text = raw.split(/[\r\n]+/).map((line) => line.trim()).filter(Boolean).join('\n');
+  return /^(?:(?:해당|우대|사항|조건|없음|무)|[\s\-.:])*$/.test(text) ? null : text;
+}

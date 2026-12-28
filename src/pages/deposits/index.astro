@@ -1,0 +1,79 @@
+---
+import Chips from '../../components/Chips.astro';
+import Page from '../../components/Page.astro';
+import { CHIPS } from '../../lib/conditions.ts';
+import { atLeast, bestByBank, startRate } from '../../lib/find.ts';
+import { pct } from '../../lib/screen.ts';
+import { headline, listHtml, SHOWN } from '../../lib/view.ts';
+import { loadWeek } from '../../lib/week.ts';
+
+const data = await loadWeek();
+const { offers, start, low } = data.find;
+/** 조건을 다 골랐을 때 한 곳이라도 있는 가장 높은 금리 */
+const high = startRate(bestByBank(offers, [...CHIPS]), 1)!;
+---
+
+<Page
+  title="지금 금리가 높은 12개월 예금 | 그 금리"
+  description="은행과 저축은행마다 금리가 가장 높은 12개월 예금을 지금 금융감독원 공시로 모아, 내 조건으로 받을 수 있는 금리 순서로 보여 줍니다."
+  data={data}
+  current="find"
+  controls
+>
+  <div class="l side">
+    <h1 id="head" aria-live="polite">{headline(atLeast(bestByBank(offers, []), start).length, start)}</h1>
+    <div class="stk chips">
+      <h2>나에게 맞는 조건</h2>
+      <Chips chips={CHIPS} />
+    </div>
+  </div>
+  <div class="r">
+    <div class="want">
+      <b>원하는 금리 <span id="want">{pct(start)}</span></b>
+      <button type="button" data-step="-0.05" aria-label="원하는 금리 0.05 낮추기">−</button>
+      <button type="button" data-step="0.05" aria-label="원하는 금리 0.05 높이기">+</button>
+    </div>
+    <div id="list" class="short" set:html={listHtml(offers, [], start, SHOWN)} />
+    <p class="note">12개월 예금 가운데 누구나 가입할 수 있는 것을 은행마다 하나씩 보여 드려요. 순서는 받을 수 있는 금리가 높은 순이에요.</p>
+  </div>
+  <script type="application/json" id="offers" data-start={start} data-low={low} data-high={high} set:html={JSON.stringify(offers).replace(/</g, '\\u003c')} />
+</Page>
+
+<script>
+  import { change, recall, setUp } from '../../components/mine.ts';
+  import { atLeast, bestByBank } from '../../lib/find.ts';
+  import type { Offer } from '../../lib/offers.ts';
+  import { pct } from '../../lib/screen.ts';
+  import { headline, listHtml, SHOWN } from '../../lib/view.ts';
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const { textContent, dataset } = $('offers');
+  const offers: Offer[] = JSON.parse(textContent!);
+  const [start, low, high] = [dataset.start, dataset.low, dataset.high].map(Number);
+  const steps = [...document.querySelectorAll<HTMLButtonElement>('[data-step]')];
+  const list = $('list');
+  const wanted = () => Math.min(high, Math.max(low, recall().want ?? start));
+
+  function draw() {
+    const { chips } = recall();
+    const want = wanted();
+    $('head').textContent = headline(atLeast(bestByBank(offers, chips), want).length, want);
+    $('want').textContent = pct(want);
+    list.innerHTML = listHtml(offers, chips, want, SHOWN);
+    // disabled로 하면 누르던 단추에서 초점이 사라진다
+    for (const b of steps) b.setAttribute('aria-disabled', String(Number(b.dataset.step) > 0 ? want >= high : want <= low));
+  }
+  for (const b of steps)
+    b.addEventListener('click', () => {
+      change({ want: Math.min(high, Math.max(low, Math.round((wanted() + Number(b.dataset.step)) * 100) / 100)) });
+      list.className = 'short';
+      draw();
+    });
+  list.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('[data-more]')) return;
+    const first = list.querySelector<HTMLElement>('.extra a')!;
+    list.className = '';
+    first.focus({ preventScroll: true });
+  });
+  setUp(draw);
+</script>

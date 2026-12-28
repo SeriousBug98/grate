@@ -2,24 +2,34 @@
 import { FINLIFE_API_KEY } from 'astro:env/server';
 import past from '../../data/history.json';
 import matches from '../../data/matches.json';
+import namedBanks from '../../data/named-banks.json';
 import type { Item } from '../../scripts/extract.ts';
 import { readBonuses } from './conditions.ts';
 import { fetchProducts, type Option, type Product } from './finlife.ts';
-import { byWeek, summarize, type Said } from './history.ts';
-import { answerUrls, fullName, productPath } from './address.ts';
+import { aiName, fullName, productPath } from './address.ts';
+import { bestByBank, findable, startRate } from './find.ts';
+import { summarize, type Said } from './history.ts';
 import { currentOption, judge, pickOption, type Judgement } from './judge.ts';
-import { neededOffers, type Offer } from './offers.ts';
-import { byBank } from './official.ts';
+import { namedIn } from './named.ts';
+import type { Offer } from './offers.ts';
+import { groupSaid } from './said.ts';
 
 type Answers = { week: string; question: { slug: string; text: string; url: string }; items: Item[] };
 export type Judged = { item: Item; judgement: Judgement };
-type Compared = Extract<Judgement, { ai: unknown }>;
-/** 화면에 나란히 놓을 수 있는 AI 답 하나 */
-export type Row = { id: string; item: Item; j: Compared; path: string; url: string };
 type Key = Pick<Product, 'type' | 'finCoNo' | 'finPrdtCd'>;
-/** AI 답에 한 번이라도 나온 상품. 지금 공시에 금리가 없으면 now가 null */
-export type Tracked = { key: Key; name: string; bank: string; now: { product: Product; option: Option } | null };
-export const ORDER = ['공시와 다름', '최고금리만 말함', '공시와 같음'] as const;
+/** 상품 페이지 하나에 담을 것. 지금 공시에 금리가 없으면 now가 null */
+export type Detail = {
+  key: Key;
+  path: string;
+  name: string;
+  now: { product: Product; option: Option; offer: Offer } | null;
+  /** 매칭표에 있는, AI 답에 한 번이라도 나온 상품인지 */
+  tracked: boolean;
+};
+/** 찾기에서 보는 기간 */
+const MONTHS = 12;
+/** 목록을 처음 열 때 적어도 보여 줄 은행 수 */
+const BANKS = 20;
 
 const files = import.meta.glob<Answers>('../../data/answers/*/financial-banks-transactional-general.json', { eager: true, import: 'default' });
 
@@ -29,28 +39,27 @@ const cache = globalThis as { finlife?: Promise<Product[]> };
 const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
 /** 공시의 회사 이름을 흔히 부르는 이름으로 바꾼다 */
 const companyName = (s: string) => (s === '한국스탠다드차타드은행' ? 'SC제일은행' : s.replace(/주식회사/, '').trim());
-export const offerId = (p: Omit<Key, 'type'>) => `${p.finCoNo}-${p.finPrdtCd}`;
+const offerId = (p: Omit<Key, 'type'>) => `${p.finCoNo}-${p.finPrdtCd}`;
 const productName = (p: Product) => fullName(companyName(p.company), oneLine(p.name));
 
-/** 그 기간의 모든 예금을 조건 비교에 쓸 모양으로 바꾼다. */
-function depositOffers(products: Product[], months: number, pages: Set<string>): Offer[] {
-  return products.flatMap((p) => {
-    const option = p.type === '예금' ? pickOption(p, months) : undefined;
-    if (!option || option.base === null || option.max === null) return [];
-    const { base, max } = option;
-    return {
-      id: offerId(p),
-      bank: p.finCoNo,
-      company: companyName(p.company),
-      name: oneLine(p.name),
-      base,
-      max,
-      bonuses: readBonuses(p.conditions, { months, base, max }),
-      limit: p.limit,
-      members: p.restricted ? oneLine(p.members) : null,
-      path: pages.has(productPath(p)) ? productPath(p) : null,
-    };
-  });
+const named = namedIn(namedBanks.weeks);
+
+/** 고른 조건으로 계산할 때 쓰는 모양으로 바꾼다. 적금의 조건은 읽지 않는다. */
+function offerOf(p: Product, option: Option): Offer {
+  const [base, max] = [option.base!, option.max!];
+  return {
+    id: offerId(p),
+    bank: p.finCoNo,
+    company: companyName(p.company),
+    name: oneLine(p.name),
+    base,
+    max,
+    bonuses: p.type === '예금' ? readBonuses(p.conditions, { months: option.months, base, max }) : null,
+    limit: p.limit,
+    members: p.restricted ? oneLine(p.members) : null,
+    path: productPath(p),
+    named: named(p.company),
+  };
 }
 
 /** 상품마다 AI들이 말해 온 금리. 손으로 확인한 지난 기록에 data/answers/의 모든 주를 더한다. */
@@ -70,22 +79,6 @@ function sayings(): Map<string, Said[]> {
   return byProduct;
 }
 
-const gap = (j: Compared) => Math.abs(j.ai.pct - j.official.pct);
-/** 차이가 큰 답부터. 예금을 앞에 둔다: 이자 차이를 금액으로 보여 줄 수 있다 */
-function compareRows(judged: Judged[]): Row[] {
-  const rows = judged
-    .flatMap(({ item, judgement }) => ('ai' in judgement ? [{ item, j: judgement }] : []))
-    .sort(
-      (a, b) =>
-        ORDER.indexOf(a.j.verdict) - ORDER.indexOf(b.j.verdict) ||
-        Number(a.item.type === '적금') - Number(b.item.type === '적금') ||
-        gap(b.j) - gap(a.j),
-    )
-    .map((c, n) => ({ ...c, id: `r${n}`, path: productPath(c.j.product) }));
-  const urls = answerUrls(rows.map(({ path, item }) => ({ path, model: item.model })));
-  return rows.map((row, n) => ({ ...row, url: urls[n] }));
-}
-
 export async function loadWeek() {
   const latest = files[Object.keys(files).sort().at(-1)!];
   cache.finlife ??= fetchProducts({
@@ -96,48 +89,53 @@ export async function loadWeek() {
   const products = await cache.finlife;
   const judged: Judged[] = latest.items.map((item) => ({ item, judgement: judge(item, matches as Parameters<typeof judge>[1], products) }));
 
-  /** 기간마다, 고른 상품의 비교에 나올 수 있는 예금만 추린다. 브라우저로 보낼 양을 줄인다. */
-  function offersFor(shown: { product: Product; option: Option }[]): Record<number, Offer[]> {
-    const deposits = shown.filter(({ product }) => product.type === '예금');
-    const offers: Record<number, Offer[]> = {};
-    for (const months of new Set(deposits.map((d) => d.option.months))) {
-      const all = depositOffers(products, months, new Set(tracked.keys()));
-      const mine = new Set(deposits.filter((d) => d.option.months === months).map((d) => offerId(d.product)));
-      offers[months] = neededOffers(all.filter((o) => mine.has(o.id)), all);
-    }
-    return offers;
-  }
-
   const said = sayings();
   const saidOf = (key: Key) => said.get(`${key.type}/${offerId(key)}`) ?? [];
-  // 이번 주 답이나 지금 공시에서 빠져도 주소가 사라지지 않게, 매칭표의 모든 상품을 페이지로 만든다
-  const tracked = new Map<string, Tracked>();
+  // 12개월에 누구나 드는 예금은 모두 페이지로 만든다. 달력에 담은 주소를 1년 뒤에도 열 수 있게 하려는 것이다
+  const details = new Map<string, Detail>();
+  for (const product of products) {
+    const option = product.type === '예금' && !product.restricted ? pickOption(product, MONTHS) : undefined;
+    if (!option || option.base === null || option.max === null) continue;
+    const path = productPath(product);
+    details.set(path, { key: product, path, name: productName(product), now: { product, option, offer: offerOf(product, option) }, tracked: false });
+  }
+  const offers = [...details.values()].map(({ now }) => now!.offer);
+  // 이번 주 답이나 지금 공시에서 빠져도 주소가 사라지지 않게, 매칭표의 모든 상품도 페이지로 만든다
   for (const m of matches) {
     if (!m.fin_co_no || !m.fin_prdt_cd) continue;
     const key = { type: m.type, finCoNo: m.fin_co_no, finPrdtCd: m.fin_prdt_cd } as Key;
-    if (tracked.has(productPath(key)) || !saidOf(key).length) continue;
+    const path = productPath(key);
+    if (!saidOf(key).length || details.get(path)?.tracked) continue;
     const product = products.find((p) => p.type === key.type && offerId(p) === offerId(key));
     const option = product && currentOption(product);
-    tracked.set(productPath(key), {
+    details.set(path, {
       key,
+      path,
       name: product ? productName(product) : fullName(m.bank, m.product),
-      bank: m.bank,
-      now: product && option ? { product, option } : null,
+      now: product && option ? { product, option, offer: offerOf(product, option) } : null,
+      tracked: true,
     });
   }
+  const group = (type: (t: Item['type']) => boolean) =>
+    groupSaid(
+      judged.filter(({ item }) => type(item.type)).map(({ item, judgement }) => ({ ...item, ai: aiName(item.model), judgement })),
+      (path) => details.get(path)!.name,
+    );
+  const plain = bestByBank(offers, []);
   return {
     week: latest.week,
     question: latest.question,
-    judged,
-    rows: compareRows(judged),
-    tracked: [...tracked.values()],
+    /** 이번 주에 나온 예금과 그 밖의 상품 */
+    said: { deposits: group((t) => t === '예금'), others: group((t) => t !== '예금') },
+    /** 그 상품을 말한 이번 주의 답 */
+    answersOf: (path: string) => judged.flatMap(({ item, judgement: j }) => ('ai' in j && productPath(j.product) === path ? [{ item, j }] : [])),
+    details: [...details.values()],
+    /** 목록에 나올 수 있는 예금과, 고를 수 있는 금리의 처음 값과 가장 낮은 값 */
+    find: { offers: findable(offers), start: startRate(plain, BANKS)!, low: startRate(plain, Infinity)! },
     products,
-    /** 은행마다의 공시. 붙여 넣은 답과 견줄 때 쓴다 */
-    official: byBank(products.map((p) => ({ ...p, company: companyName(p.company), name: oneLine(p.name) })), new Set(tracked.keys())),
-    offersFor,
-    saidOf,
+    namedWeeks: namedBanks.weeks.length,
     historyOf: (key: Key) => summarize(saidOf(key)),
-    weeksOf: (key: Key) => byWeek(saidOf(key)),
+    saidOf,
     totalWeeks: new Set([...said.values()].flat().map((s) => s.week)).size,
     checkedAt: new Date(),
   };

@@ -1,0 +1,11 @@
+---
+// 누르면 금리가 바뀌는 조건 단추. 스크립트가 없으면 바꿀 수 없어 감춘다
+import { CHIP_LABEL, type Chip } from '../lib/conditions.ts';
+
+type Props = { chips: readonly Chip[]; label?: string };
+const { chips, label } = Astro.props;
+---
+
+<div class="pick">
+  {chips.map((chip) => <button type="button" data-chip={chip} aria-pressed="false">{label ?? CHIP_LABEL[chip]}</button>)}
+</div>

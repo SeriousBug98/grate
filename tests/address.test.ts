@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aiOf, answerUrls, fullName, productPath, productTitle } from '../src/lib/address.ts';
+import { aiName, fullName, productPath, productTitle } from '../src/lib/address.ts';
 
 // 회사 번호, 상품 코드, 금리는 모두 가상 값이다
 describe('productPath', () => {
@@ -12,42 +12,24 @@ describe('productPath', () => {
   });
 });
 
-describe('aiOf', () => {
-  it('모델 버전이 바뀌어도 같은 이름과 주소 조각을 준다', () => {
-    expect(aiOf('anthropic/claude-haiku-9')).toEqual({ name: 'Claude', slug: 'claude' });
-    expect(aiOf('serpapi/naver-ai-mode')).toEqual({ name: '네이버 AI 탭', slug: 'naver-tab' });
+describe('aiName', () => {
+  it('모델 버전이 바뀌어도 같은 이름을 준다', () => {
+    expect(aiName('anthropic/claude-haiku-9')).toBe('Claude');
+    expect(aiName('serpapi/naver-ai-mode')).toBe('네이버 AI 탭');
   });
   it('모르는 AI는 받은 이름을 그대로 쓴다', () => {
-    expect(aiOf('some/New_AI')).toEqual({ name: 'some/New_AI', slug: 'some-new-ai' });
-  });
-});
-
-describe('answerUrls', () => {
-  it('한 상품에 같은 AI의 답이 여럿이면 번호를 붙여 주소를 나눈다', () => {
-    const [a, b] = ['/deposit/0099999-1/', '/deposit/0099999-2/'];
-    const claude = 'anthropic/claude-haiku-9';
-    expect(answerUrls([{ path: a, model: claude }, { path: b, model: claude }, { path: a, model: 'openai/x' }, { path: a, model: claude }])).toEqual([
-      `${a}#claude`,
-      `${b}#claude`,
-      `${a}#chatgpt`,
-      `${a}#claude-2`,
-    ]);
+    expect(aiName('some/New_AI')).toBe('some/New_AI');
   });
 });
 
 describe('productTitle', () => {
-  // 답마다 금리와 판정이 달라서, 제목에 하나만 적으면 AI가 모두 그렇게 말한 것처럼 보인다
-  it('금리 대신 이번 주 답이 몇 개인지 적는다', () => {
-    expect(productTitle('가나은행 하늘예금', 5)).toBe('가나은행 하늘예금 금리, AI 답 5개와 지금 공시 비교 | 그 금리');
+  // 금리는 매일 바뀔 수 있어 제목에 적지 않는다
+  it('이자를 계산하는 예금과 금리만 보여 주는 적금을 나눠 적는다', () => {
+    expect(productTitle('가나은행 하늘예금', '예금')).toBe('가나은행 하늘예금 금리와 세후 이자 | 그 금리');
+    expect(productTitle('가나은행 하늘적금', '적금')).toBe('가나은행 하늘적금 금리 | 그 금리');
   });
-  it('이번 주 답이 없으면 지난 기록이 있다고 적는다', () => {
-    expect(productTitle('가나은행 하늘예금', 0)).toBe('가나은행 하늘예금 금리, 지금 공시와 AI가 말했던 금리 | 그 금리');
-  });
-});
-
-describe('productTitle: 공시에 없는 상품', () => {
-  it('공시를 보여 준다고 적지 않는다', () => {
-    expect(productTitle('가나은행 하늘예금', 0, false)).toBe('가나은행 하늘예금 금리, AI가 말했던 금리 | 그 금리');
+  it('공시에 없으면 공시를 보여 준다고 적지 않는다', () => {
+    expect(productTitle('가나은행 하늘예금', '예금', false)).toBe('가나은행 하늘예금, AI가 말했던 금리 | 그 금리');
   });
 });
 

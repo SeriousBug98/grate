@@ -1,0 +1,294 @@
+---
+// 상품 페이지. 예금과 적금이 같이 쓴다. 적금은 이자를 계산하지 않는다
+import { aiName, productTitle } from '../lib/address.ts';
+import { bankPage } from '../lib/bank-page.ts';
+import { CHIPS } from '../lib/conditions.ts';
+import { imagePath } from '../lib/og.ts';
+import { pair } from '../lib/said.ts';
+import { amountText, conditionText, explain, monthText, pct, readable, shortDate } from '../lib/screen.ts';
+import { condition, KIND, namedText, rest } from '../lib/view.ts';
+import type { Detail, Week } from '../lib/week.ts';
+import Chips from './Chips.astro';
+import History from './History.astro';
+import Page from './Page.astro';
+
+type Props = { data: Week; it: Detail };
+const { data, it } = Astro.props;
+const { key, name, now, path, tracked } = it;
+const deposit = key.type === '예금';
+const offer = now?.offer;
+const chips = CHIPS.filter((chip) => offer?.bonuses?.some((b) => b.chip === chip));
+const conditions = now && conditionText(now.product.conditions);
+const answers = data.answersOf(path);
+const history = tracked && data.historyOf(key);
+const past = data.saidOf(key);
+const months = now?.option.months ?? 12;
+const period = months === 12 ? '1년' : `${months}개월`;
+---
+
+<Page
+  title={productTitle(name, key.type, now !== null)}
+  description={!now
+    ? `${name}은 지금 금융감독원 공시에 없어요. AI 답에 나왔던 금리와 자료 날짜를 보여 줍니다.`
+    : deposit
+      ? `${name}의 지금 금융감독원 공시 금리와, 내 조건과 금액으로 받을 세후 이자를 보여 줍니다.`
+      : `${name}의 지금 금융감독원 공시 금리와, AI가 말해 온 금리를 보여 줍니다.`}
+  data={data}
+  layout="detail"
+  controls={deposit && now !== null}
+  image={tracked ? { path: imagePath(path), alt: `${name}. 그 금리` } : undefined}
+>
+  <div class="l">
+    <a class="lnk" id="back" href={deposit ? '/deposits/' : '/ai/'}>{deposit ? '목록으로' : 'AI가 말한 예금으로'}</a>
+    <h1>{offer && name !== offer.name ? <>{offer.company}<br />{offer.name}</> : name}</h1>
+  </div>
+
+  <section class="r">
+    {
+      offer ? (
+        <div aria-live="polite">
+          <div class="num"><p class="rate" id="rate" data-rate={offer.base}>{pct(offer.base)}</p></div>
+          <p class="note" id="cond">{condition(offer, [])}</p>
+        </div>
+      ) : (
+        <p class="lead">지금 공시에서 이 상품의 금리를 찾을 수 없어요. 그동안 AI 답에 나온 금리만 보여 드려요.</p>
+      )
+    }
+    {
+      chips.length > 0 && (
+        <div class="stk chips">
+          <h2>해당하면 더 받아요</h2>
+          <Chips chips={chips} />
+        </div>
+      )
+    }
+    {
+      offer && rest(offer) && (
+        <p class="most">
+          조건을 모두 채우면 최고 <span class="v o">{pct(rest(offer)!)}</span>예요. 어떤 조건인지는 아래 공시 문장을 보고 은행에서 확인하세요.
+        </p>
+      )
+    }
+    {
+      offer && deposit && (
+        <div class="calc">
+          <label class="amt">
+            <input id="amount" inputmode="numeric" autocomplete="off" aria-label="맡길 금액, 만 원 단위" value="1,000" />만 원을 맡기면
+          </label>
+          <p class="res">
+            {period} 뒤 세후 이자 <b class="won" id="won" aria-live="polite" />
+          </p>
+          {offer.limit && <p class="note" id="over" hidden>한 사람이 {amountText(offer.limit)}까지만 넣을 수 있어서, 이자도 그만큼만 계산했어요.</p>}
+        </div>
+      )
+    }
+    {
+      now && offer && (
+        <dl>
+          <div><dt>{deposit ? '맡기는 기간' : '넣는 기간'}</dt><dd>{months}개월</dd></div>
+          {now.product.ways.length > 0 && <div><dt>가입하는 곳</dt><dd>{now.product.ways.join(', ')}</dd></div>}
+          {offer.members !== null && <div><dt>가입 대상</dt><dd>{offer.members || '제한이 있어요. 은행에 확인하세요'}</dd></div>}
+          {offer.limit && <div><dt>{deposit ? '넣을 수 있는 금액' : '최고한도'}</dt><dd>{amountText(offer.limit)}{deposit && '까지'}</dd></div>}
+          <div><dt>예금자보호</dt><dd>은행마다 원금과 이자를 더해 1억 원까지</dd></div>
+          <div><dt>AI 답</dt><dd>{namedText(offer.named, data.namedWeeks)}</dd></div>
+          <div><dt>공시 기준</dt><dd>{monthText(now.product.month)}</dd></div>
+        </dl>
+      )
+    }
+    {
+      conditions && (
+        <details>
+          <summary>우대조건 공시 문장</summary>
+          <p class="raw">{conditions}</p>
+        </details>
+      )
+    }
+    {!deposit && <p class="note">적금은 매달 나눠 넣어서 이자를 다르게 계산해야 해요. 그래서 금리만 보여 드려요.</p>}
+  </section>
+
+  {
+    offer && deposit && (
+      <div class="l acts">
+        <button type="button" class="go" id="copy">은행에 물어볼 글 복사</button>
+        <button type="button" class="sub" id="calendar" aria-expanded="false" aria-controls="when">만기일 달력에 담기</button>
+        <div id="when" class="stk" hidden>
+          <label class="day">맡기는 날 <input type="date" id="start" autocomplete="off" /></label>
+          <p id="maturity" role="status" />
+          <div class="pick" id="save">
+            <button type="button" id="ics">달력 파일 받기</button>
+            <a id="google" target="_blank" rel="noopener">구글 캘린더에 담기</a>
+          </div>
+          <p class="note">일주일 전 아침 9시 알림은 달력 파일에만 들어 있어요. 만기일이 쉬는 날이면 은행마다 처리가 달라요.</p>
+        </div>
+        <p class="note" id="copied" role="status" />
+        <p class="raw" id="ask" hidden />
+      </div>
+    )
+  }
+
+  {
+    tracked && (
+      <section class="r more">
+        {answers.length > 0 && (
+          <div class="cmp">
+            <h2>이번 주 AI가 말한 금리</h2>
+            <div class="ln hd"><span /><span>AI 말</span><b>지금 공시</b></div>
+            {answers.map(({ item, j }) => {
+              const p = pair(j);
+              return (
+                <>
+                  <div class="ln">
+                    <span>
+                      <b>{aiName(item.model)}</b>
+                      <small>{KIND[p.kind]}{j.option.months !== 12 && `, ${j.option.months}개월`}</small>
+                    </span>
+                    <span class="v s">{pct(p.ai)}</span>
+                    <span class="v o">{pct(p.official!)}</span>
+                  </div>
+                  <details>
+                    <summary>답 원문과 출처</summary>
+                    <p>{explain(j, item.asOf)}</p>
+                    <blockquote>{readable(item.quote)}</blockquote>
+                    {item.sources.length > 0 && <ul>{item.sources.map((s) => <li><a href={s.url} rel="nofollow">{s.title}</a></li>)}</ul>}
+                  </details>
+                </>
+              );
+            })}
+          </div>
+        )}
+        {answers.length > 0 && (
+          <p class="note">
+            <a href={data.question.url}>GenRank 질문 보기</a>
+            {bankPage(answers[0].item.bank) && <> <a href={bankPage(answers[0].item.bank)}>GenRank에서 이 은행 보기</a></>}
+          </p>
+        )}
+        {history ? (
+          <History history={history} option={now?.option} totalWeeks={data.totalWeeks} questionUrl={data.question.url} />
+        ) : (
+          !answers.length && (
+            <section class="history">
+              <h2>AI가 말해 온 금리</h2>
+              <ul>
+                {past.map((r) => (
+                  <li>
+                    {shortDate(r.week)} {aiName(r.model)}: {r.rates.map((x) => `${KIND[x.kind]} ${pct(x.pct)}`).join(', ')}{' '}
+                    <span class="note">{r.asOf ? `"${r.asOf}"` : '자료 날짜 안 적힘'}</span>
+                  </li>
+                ))}
+              </ul>
+              <p class="note">그 주의 공시는 저장하지 않아서, 그때 답이 공시와 같았는지는 알 수 없어요. <a href={data.question.url}>GenRank 질문 보기</a></p>
+            </section>
+          )
+        )}
+      </section>
+    )
+  }
+  {offer && deposit && <script type="application/json" id="offer" data-months={months} data-month={monthText(now!.product.month)} set:html={JSON.stringify(offer).replace(/</g, '\\u003c')} />}
+</Page>
+
+<script>
+  import { fullName } from '../lib/address.ts';
+  import { askText } from '../lib/ask.ts';
+  import { afterTaxInterestDeposit } from '../lib/calc.ts';
+  import { googleUrl, icsFile, localDate, maturityDate, type Event } from '../lib/calendar.ts';
+  import { rateFor, type Offer } from '../lib/offers.ts';
+  import { longDate, won } from '../lib/screen.ts';
+  import { condition } from '../lib/view.ts';
+  import { change, recall, roll, setUp } from './mine.ts';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const json = $('offer');
+  // 목록에서 왔으면 보던 자리로 돌아간다
+  $('back').addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || document.referrer !== $<HTMLAnchorElement>('back').href || history.length < 2) return;
+    e.preventDefault();
+    history.back();
+  });
+  // 적금이나 공시에 없는 상품은 계산할 것이 없다
+  if (json) setUpDeposit(JSON.parse(json.textContent!), Number(json.dataset.months), json.dataset.month!);
+  else document.documentElement.dataset.ready = '';
+
+  function setUpDeposit(offer: Offer, months: number, officialMonth: string) {
+    const input = $<HTMLInputElement>('amount');
+    const comma = (n: number) => (n ? n.toLocaleString('ko-KR') : '');
+
+    function pay() {
+      const { chips, amount } = recall();
+      const principal = amount * 10_000;
+      input.style.width = `${Math.max(2, input.value.length) * 0.64 + 0.2}em`;
+      $('won').classList.toggle('empty', !amount);
+      $('won').textContent = amount ? won(afterTaxInterestDeposit(Math.min(principal, offer.limit ?? Infinity), rateFor(offer, chips), months)) : '금액을 적어 주세요';
+      if (offer.limit) $('over').hidden = principal <= offer.limit;
+      // 바꾼 뒤에는 앞서 복사한 글과 화면이 다르다
+      $('copied').textContent = '';
+      $('ask').hidden = true;
+    }
+
+    input.addEventListener('input', () => {
+      // 쉼표를 다시 찍어도 쓰던 자리에 커서를 둔다
+      const after = input.value.slice(input.selectionStart!).replace(/\D/g, '').length;
+      const amount = Number(input.value.replace(/\D/g, '').slice(0, 5));
+      change({ amount });
+      input.value = comma(amount);
+      let at = input.value.length;
+      for (let n = 0; n < after && at > 0; ) if (/\d/.test(input.value[--at])) n++;
+      input.setSelectionRange(at, at);
+      pay();
+    });
+
+    $('copy').addEventListener('click', async () => {
+      const { chips, amount } = recall();
+      const ask = $('ask');
+      ask.textContent = askText(offer, chips, amount * 10_000, months, officialMonth);
+      ask.hidden = false;
+      try {
+        await navigator.clipboard.writeText(ask.textContent);
+        $('copied').textContent = '복사했어요. 은행 상담 창에 붙여 넣으세요.';
+      } catch {
+        getSelection()!.selectAllChildren(ask);
+        $('copied').textContent = '자동으로 복사하지 못했어요. 선택된 글을 직접 복사해 주세요.';
+      }
+    });
+
+    const start = $<HTMLInputElement>('start');
+    let event: Event | null = null;
+    function plan() {
+      // 날짜를 지우거나 적는 중이면 값이 비어 있다
+      const date = start.value && maturityDate(start.value, months);
+      $('save').hidden = !date;
+      $('maturity').textContent = date ? `만기일은 ${longDate(date)}이에요.` : '날짜를 고르면 만기일을 알려 드려요.';
+      if (!date) return;
+      event = {
+        title: `${fullName(offer.company, offer.name)} 만기`,
+        date,
+        details: `다시 맡기기 전에 지금 금리를 비교해 보세요.\n${location.origin}${offer.path}`,
+        uid: `${offer.id}-${date}`,
+      };
+      $<HTMLAnchorElement>('google').href = googleUrl(event);
+    }
+    start.addEventListener('input', plan);
+    $('calendar').addEventListener('click', () => {
+      const open = $('when').hidden;
+      $('when').hidden = !open;
+      $('calendar').setAttribute('aria-expanded', String(open));
+      if (!start.value) start.value = localDate(new Date());
+      plan();
+    });
+    $('ics').addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([icsFile(event!, new Date())], { type: 'text/calendar;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `만기일-${event!.date}.ics`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    });
+
+    setUp(() => {
+      const { chips, amount } = recall();
+      roll($('rate'), rateFor(offer, chips));
+      $('cond').textContent = condition(offer, chips);
+      if (document.activeElement !== input) input.value = comma(amount);
+      pay();
+    });
+  }
+</script>
