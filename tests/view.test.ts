@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Offer } from '../src/lib/offers.ts';
-import { condition, headline, listHtml, namedText, rest } from '../src/lib/view.ts';
+import { condition, headline, listHtml, namedText, rest, unnamedText } from '../src/lib/view.ts';
 
 // 회사, 상품, 금리는 모두 가상 값이다
 const offer = (bank: string, base: number, over: Partial<Offer> = {}): Offer => ({
@@ -31,6 +31,13 @@ it('AI 답에 나왔는지는 상품이 아니라 은행을 두고 말한다', (
   expect(namedText('이번 주에 나옴', 10)).toBe('이 은행은 이번 주 AI 답에 나왔어요');
   expect(namedText('이번 주에 안 나옴', 10)).toBe('이 은행은 이번 주 AI 답에 안 나왔어요');
   expect(namedText('한 번도 안 나옴', 10)).toBe('이 은행은 10주 동안 AI 답에 안 나왔어요');
+});
+
+it('원하는 금리 이상인 은행 중 이번 주 AI 답에 안 나온 곳을 센다', () => {
+  const found = (...named: Offer['named'][]) => named.map((n, i) => ({ offer: offer(String(i), 1.5, { named: n }), rate: 1.5 }));
+  expect(unnamedText(found('이번 주에 나옴', '이번 주에 안 나옴', '한 번도 안 나옴'), 1.5)).toBe('조건 없이 1.50% 이상 주는 은행 3곳 중 2곳은 이번 주 AI 답에 안 나왔어요');
+  expect(unnamedText(found('한 번도 안 나옴', '이번 주에 안 나옴'), 1.5)).toBe('조건 없이 1.50% 이상 주는 은행 2곳은 모두 이번 주 AI 답에 안 나왔어요');
+  expect(unnamedText(found('이번 주에 나옴', '이번 주에 나옴'), 1.5)).toBe('조건 없이 1.50% 이상 주는 은행 2곳은 모두 이번 주 AI 답에 나왔어요');
 });
 
 describe('listHtml', () => {

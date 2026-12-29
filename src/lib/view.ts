@@ -1,6 +1,6 @@
 // 조건과 금리를 바꿀 때마다 달라지는 글과 목록. 빌드와 브라우저가 같은 코드로 만든다.
 import { CHIP_LABEL, CHIPS, type Chip } from './conditions.ts';
-import { atLeast, bestByBank, byRate } from './find.ts';
+import { atLeast, bestByBank, byRate, type Found } from './find.ts';
 import type { Rate } from './judge.ts';
 import type { Named } from './named.ts';
 import { applied, rateFor, type Offer } from './offers.ts';
@@ -25,6 +25,14 @@ export const rest = (o: Offer) => (o.max > rateFor(o, [...CHIPS]) ? o.max : null
 
 export const namedText = (named: Named, weeks: number) =>
   `이 은행은 ${named === '한 번도 안 나옴' ? `${weeks}주 동안` : '이번 주'} AI 답에 ${named === '이번 주에 나옴' ? '나왔어요' : '안 나왔어요'}`;
+
+/** @param list 조건 없이 want 이상 받는 은행 */
+export function unnamedText(list: Found[], want: number): string {
+  const out = list.filter(({ offer }) => offer.named !== '이번 주에 나옴').length;
+  const banks = `조건 없이 ${pct(want)} 이상 주는 은행 ${list.length}곳`;
+  if (!out) return `${banks}은 모두 이번 주 AI 답에 나왔어요`;
+  return `${banks}${out === list.length ? '은 모두' : ` 중 ${out}곳은`} 이번 주 AI 답에 안 나왔어요`;
+}
 
 function row(o: Offer, chips: Chip[], extra: boolean): string {
   const small = [

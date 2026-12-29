@@ -1,17 +1,32 @@
 ---
+import mentions from '../../data/condition-mentions.json';
 import Chips from '../components/Chips.astro';
 import Page from '../components/Page.astro';
+import { aiName } from '../lib/address.ts';
+import { bankPage } from '../lib/bank-page.ts';
 import { atLeast, bestByBank } from '../lib/find.ts';
-import { pct } from '../lib/screen.ts';
-import { condition, headline, namedText } from '../lib/view.ts';
+import { tallyMentions, type Mention } from '../lib/mentions.ts';
+import { explain, pct, readable, shortDate } from '../lib/screen.ts';
+import { condition, headline, KIND, namedText, unnamedText } from '../lib/view.ts';
 import { loadWeek } from '../lib/week.ts';
 
 const data = await loadWeek();
 const { offers, start } = data.find;
 const list = bestByBank(offers, []);
 const [{ offer, rate }] = list;
-const banks = atLeast(list, start).length;
-// 첫 화면에는 어떤 조건에서든 가장 높은 예금 하나와 은행 수만 있으면 된다
+const fit = atLeast(list, start);
+const banks = fit.length;
+const { question, namedNow, far: gap } = data;
+const saidDeposits = data.said.deposits.reduce((n, g) => n + g.products.length, 0);
+const items = mentions.items as Mention[];
+const tally = tallyMentions(items);
+const stated = items.filter((x) => x.said === '조건의 몫을 적음').sort((a, b) => (a.week < b.week ? 1 : -1))[0];
+/** 고른 예금의 상세 페이지에서 바로 갈 자리 */
+const NEXT = [
+  ['amount', '세후 이자 보기', '맡길 금액을 적으면 만기에 받을 이자를 계산해요.'],
+  ['copy', '은행에 물어볼 글 복사하기', '이 금리가 맞는지, 중간에 해지하면 어떻게 되는지 묻는 글이에요.'],
+  ['calendar', '만기일 달력에 담기', '만기 때 일정을 열면 그날의 공시를 다시 볼 수 있어요.'],
+];
 ---
 
 <Page
@@ -28,7 +43,7 @@ const banks = atLeast(list, start).length;
     <div class="num"><p class="rate" id="rate" data-rate={rate}>{pct(rate)}</p></div>
     <p class="who" id="who">{offer.company} {offer.name}</p>
     <p class="note" id="cond">{condition(offer, [])}</p>
-    <p class="note" id="named">{namedText(offer.named, data.namedWeeks)}</p>
+    <p class="note"><span id="named">{namedText(offer.named, data.namedWeeks)}</span> <a href={question.url}>GenRank 질문 보기</a></p>
     <Chips chips={['첫 거래']} label="처음 거래하는 은행도 괜찮아요" />
   </section>
   <div class="l acts">
@@ -36,6 +51,61 @@ const banks = atLeast(list, start).length;
     <a class="sub" id="all" href="/deposits/">{banks}곳 목록 보기</a>
   </div>
   <script type="application/json" id="offers" data-start={start} data-weeks={data.namedWeeks} set:html={JSON.stringify(offers).replace(/</g, '\\u003c')} />
+
+  <div class="below" slot="below">
+    <section>
+      <h2>이 예금으로 정했다면</h2>
+      <ul id="next">
+        {NEXT.map(([id, what, why]) => <li><a class="row" href={`${offer.path}#${id}`}><span><b>{what}</b><small>{why}</small></span></a></li>)}
+      </ul>
+    </section>
+    <section>
+      <h2>{unnamedText(fit, start)}</h2>
+      <div>
+        <p>"{question.text}"라고 물은 {shortDate(data.week)} 주의 AI 답 {namedNow.answers}개에는 {namedNow.banks.length}곳의 이름이 나왔어요.</p>
+        <details>
+          <summary>이름이 나온 {namedNow.banks.length}곳</summary>
+          <ul class="names">
+            {namedNow.banks.map((bank) => <li>{bankPage(bank) ? <a href={bankPage(bank)}>{bank}</a> : bank}</li>)}
+          </ul>
+          <p class="note">누르면 GenRank에서 그 은행이 어떤 질문의 답에 나왔는지 볼 수 있어요.</p>
+        </details>
+        <p class="links"><a href={question.url}>GenRank 질문 보기</a> <a href="/deposits/">은행 {banks}곳 보기</a></p>
+      </div>
+    </section>
+    {
+      gap && (
+        <section>
+          <h2>{gap.name}, AI 답은 {pct(gap.j.ai.pct)}이고 지금 공시는 {pct(gap.j.official.pct)}예요</h2>
+          <div>
+            <p>{shortDate(data.week)} 주에 AI가 말한 예금 {saidDeposits}개 중 지금 공시와 차이가 가장 큰 답이에요.</p>
+            <div class="ln hd"><span /><span>AI 말</span><b>지금 공시</b></div>
+            <div class="ln">
+              <span><b>{aiName(gap.item.model)}</b> <small>{KIND[gap.j.ai.kind]}</small></span>
+              <span class="v s">{pct(gap.j.ai.pct)}</span>
+              <span class="v o">{pct(gap.j.official.pct)}</span>
+            </div>
+            <blockquote>{readable(gap.item.quote)}</blockquote>
+            <p class="note">{explain(gap.j, gap.item.asOf)}</p>
+            <p class="links">
+              <a href={question.url}>GenRank 질문 보기</a>
+              {bankPage(gap.item.bank) && <a href={bankPage(gap.item.bank)}>GenRank에서 이 은행 보기</a>}
+              <a href="/ai/">AI가 말한 예금 {saidDeposits}개 보기</a>
+            </p>
+          </div>
+        </section>
+      )
+    }
+    <section>
+      <h2>우대조건을 든 AI 답 {tally.named}편 중, 조건별 금리를 직접 적은 답은 {tally.stated}편이에요</h2>
+      <div>
+        <p>{shortDate(tally.weeks.from)}부터 {shortDate(tally.weeks.to)}까지 {tally.weeks.count}주의 답 {tally.total}편을 Claude로 모두 읽고 나눴어요. 직접 적은 답은 이렇게 말해요.</p>
+        <blockquote>{readable(stated.quote!)}</blockquote>
+        <p class="note">{shortDate(stated.week)} 주 {aiName(stated.model)}</p>
+        <p class="links"><a href={mentions.question.url}>GenRank 질문 보기</a> <a href="/ai/#conditions">답마다 근거 문장 보기</a></p>
+      </div>
+    </section>
+  </div>
 </Page>
 
 <script>
@@ -60,6 +130,7 @@ const banks = atLeast(list, start).length;
     $('cond').textContent = condition(offer, chips);
     $('named').textContent = namedText(offer.named, Number(dataset.weeks));
     ($('open') as HTMLAnchorElement).href = offer.path;
+    document.querySelectorAll<HTMLAnchorElement>('#next a').forEach((a) => (a.href = offer.path + a.hash));
     $('all').textContent = banks ? `${banks}곳 목록 보기` : '목록 보기';
   });
 </script>
