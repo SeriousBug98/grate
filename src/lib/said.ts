@@ -25,6 +25,12 @@ export function pair(j: Compared): Pair {
   return { kind: j.ai.kind, ai: j.ai.pct, official: j.official.pct, note };
 }
 
+/** 공시와 다르게 말한 답 중 두 금리의 차이가 가장 큰 것. 없으면 undefined */
+export function farthest<T extends { judgement: Judgement }>(answers: T[]): T | undefined {
+  const far = ({ judgement: j }: T) => (j.verdict === '공시와 다름' ? Math.abs(j.ai.pct - j.official.pct) : 0);
+  return answers.filter((a) => far(a) > 0).sort((a, b) => far(b) - far(a))[0];
+}
+
 const WHY_NOT: Partial<Record<Verdict, string>> = { '상품명 없음': '상품 이름은 말하지 않았어요', '예금 아님': '은행 예금이 아닌 상품이에요' };
 
 const gap = (p: SaidProduct) => Math.max(...p.lines.map((l) => Math.abs(l.ai - (l.official ?? l.ai))));

@@ -10,9 +10,9 @@ import { aiName, fullName, productPath } from './address.ts';
 import { bestByBank, findable, startRate } from './find.ts';
 import { summarize, type Said } from './history.ts';
 import { currentOption, judge, pickOption, type Judgement } from './judge.ts';
-import { namedIn } from './named.ts';
+import { namedIn, namesOf } from './named.ts';
 import type { Offer } from './offers.ts';
-import { groupSaid } from './said.ts';
+import { farthest, groupSaid } from './said.ts';
 
 type Answers = { week: string; question: { slug: string; text: string; url: string }; items: Item[] };
 export type Judged = { item: Item; judgement: Judgement };
@@ -43,6 +43,7 @@ const offerId = (p: Omit<Key, 'type'>) => `${p.finCoNo}-${p.finPrdtCd}`;
 const productName = (p: Product) => fullName(companyName(p.company), oneLine(p.name));
 
 const named = namedIn(namedBanks.weeks);
+const lastNamed = namedBanks.weeks.reduce((a, b) => (b.week > a.week ? b : a));
 
 /** 고른 조건으로 계산할 때 쓰는 모양으로 바꾼다. 적금의 조건은 읽지 않는다. */
 function offerOf(p: Product, option: Option): Offer {
@@ -122,6 +123,7 @@ export async function loadWeek() {
       (path) => details.get(path)!.name,
     );
   const plain = bestByBank(offers, []);
+  const far = farthest(judged.filter(({ item }) => item.type === '예금'));
   return {
     week: latest.week,
     question: latest.question,
@@ -134,6 +136,10 @@ export async function loadWeek() {
     find: { offers: findable(offers), start: startRate(plain, BANKS)!, low: startRate(plain, Infinity)! },
     products,
     namedWeeks: namedBanks.weeks.length,
+    /** 이번 주 답의 수와, 답에 이름이 나온 곳 */
+    namedNow: { answers: lastNamed.answers, banks: namesOf(lastNamed.banks) },
+    /** 이번 주에 예금 금리를 지금 공시와 가장 다르게 말한 답 */
+    far: far && 'ai' in far.judgement ? { item: far.item, j: far.judgement, name: details.get(productPath(far.judgement.product))!.name } : null,
     historyOf: (key: Key) => summarize(saidOf(key)),
     saidOf,
     totalWeeks: new Set([...said.values()].flat().map((s) => s.week)).size,

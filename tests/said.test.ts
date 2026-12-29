@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Judgement } from '../src/lib/judge.ts';
-import { groupSaid, pair } from '../src/lib/said.ts';
+import { farthest, groupSaid, pair } from '../src/lib/said.ts';
 
 // 회사, 상품, 금리는 모두 가상 값이다
 const judged = (verdict: '공시와 같음' | '최고금리만 말함' | '공시와 다름', kind: '기본' | '최고' | '모름', ai: number, base: number, max = base, code = 'A') => {
@@ -20,6 +20,17 @@ describe('pair', () => {
   });
   it('다른 답은 판정이 견준 두 금리를 그대로 쓴다', () => {
     expect(pair(judged('공시와 다름', '모름', 1.3, 1.1))).toEqual({ kind: '모름', ai: 1.3, official: 1.1, note: null });
+  });
+});
+
+describe('farthest', () => {
+  const of = (judgement: Judgement) => ({ judgement });
+  it('공시와 다르게 말한 답 중 차이가 가장 큰 것을 고른다. 낮게 말한 것도 센다', () => {
+    const far = of(judged('공시와 다름', '모름', 1.1, 1.5));
+    expect(farthest([of(judged('공시와 다름', '모름', 1.3, 1.1)), far, of({ verdict: '공시에서 못 찾음' })])).toBe(far);
+  });
+  it('최고금리만 말한 답은 공시와 다른 답으로 보지 않는다', () => {
+    expect(farthest([of(judged('최고금리만 말함', '최고', 1.9, 1.1, 1.9)), of(judged('공시와 같음', '기본', 1.1, 1.1))])).toBeUndefined();
   });
 });
 

@@ -10,6 +10,16 @@ export type NamedWeek = {
 };
 export type Named = '이번 주에 나옴' | '이번 주에 안 나옴' | '한 번도 안 나옴';
 
+/** 같은 은행을 여러 이름으로 적었으면 가장 긴 이름 하나만 남긴다. */
+export function namesOf(banks: string[]): string[] {
+  const names = new Map<string, string>();
+  for (const bank of banks) {
+    const key = bankKey(bank);
+    if (bank.length > (names.get(key)?.length ?? 0)) names.set(key, bank);
+  }
+  return [...names.values()];
+}
+
 /** 공시의 회사 이름으로 찾는 함수를 만든다. 가장 최근 주를 이번 주로 본다. */
 export function namedIn(weeks: NamedWeek[]): (company: string) => Named {
   const sorted = [...weeks].sort((a, b) => (a.week < b.week ? -1 : 1));

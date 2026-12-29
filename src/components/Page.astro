@@ -13,7 +13,7 @@ type Props = {
   image?: { path: string; alt: string };
   /** 메뉴에서 지금 페이지 */
   current?: 'find' | 'ai';
-  /** main에 붙이는 이름. 첫 화면은 단추를 화면 아래에 둔다 */
+  /** 페이지 틀에 붙이는 이름. 첫 화면은 단추를 화면 아래에 둔다 */
   layout?: 'home' | 'detail';
   /** 조건이나 금액을 바꿀 수 있는 페이지인지 */
   controls?: boolean;
@@ -69,8 +69,11 @@ const MENU = [
       )
     }
 
-    <main class={layout}>
-      <slot />
+    <main>
+      <div class:list={['page', layout]}>
+        <slot />
+      </div>
+      <slot name="below" />
     </main>
 
     <footer>

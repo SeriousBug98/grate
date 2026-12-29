@@ -34,6 +34,13 @@ try {
   check('조건을 고르면 가장 높은 금리가 낮아지지 않는다', top >= before, [before, top]);
   const banks = Number((await text('#head')).match(/(\d+)곳/)![1]);
   check('단추와 제목의 은행 수가 같다', (await text('#all')).startsWith(`${banks}곳`), await text('#all'));
+  check(
+    '조건을 고르면 이어서 할 일의 링크도 그 예금으로 바뀐다',
+    await page.run<boolean>(`[...document.querySelectorAll('#next a')].length === 3 && [...document.querySelectorAll('#next a')].every((a) => a.pathname === document.querySelector('#open').pathname && a.hash)`),
+  );
+  await page.run(`document.querySelector('#next a').click()`);
+  await until(`!!document.querySelector('#won')?.textContent`);
+  check('이어서 할 일은 상세의 그 자리로 간다', await page.run<boolean>(`!!document.querySelector(location.hash)?.getClientRects().length`), await page.run('location.hash'));
   await go('/deposits/');
   check('목록에서도 고른 조건이 눌려 있다', (await page.run<string>(`document.querySelector('[data-chip="첫 거래"]').ariaPressed`)) === 'true');
   let list = await rows();

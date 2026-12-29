@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { banksIn } from '../scripts/extract.ts';
-import { namedIn, type NamedWeek } from '../src/lib/named.ts';
+import { namedIn, namesOf, type NamedWeek } from '../src/lib/named.ts';
 
 const weeks: NamedWeek[] = [
   { week: '2026-01-11', answers: 6, banks: ['OK저축은행', 'SC제일은행'] },
@@ -23,6 +23,10 @@ describe('namedIn', () => {
     const old = namedIn([{ week: '2026-01-11', answers: 6, banks: ['iM은행', 'JB전북은행', '한국SC은행'] }]);
     for (const company of ['아이엠뱅크', '전북은행', '한국스탠다드차타드은행']) expect(old(company)).toBe('이번 주에 나옴');
   });
+});
+
+it('같은 은행을 여러 이름으로 적었으면 가장 긴 이름 하나만 남긴다', () => {
+  expect(namesOf(['하늘저축은행', 'SC제일', 'SC제일은행', 'Sh수협', 'SH수협은행'])).toEqual(['하늘저축은행', 'SC제일은행', 'SH수협은행']);
 });
 
 describe('banksIn', () => {
